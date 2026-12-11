@@ -1,0 +1,381 @@
+\ifx\XeTeXversion\undefined\pdfoutput=1\fi
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.80in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!65!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{placeins}
+
+\captionsetup{font=small,labelfont=bf,margin=4pt}
+\emergencystretch=2em
+
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\AdS}{\mathrm{AdS}}
+\newcommand{\PT}{\mathcal{PT}}
+\newcommand{\Odec}{\mathcal{O}_{\mathrm{dec}}}
+\newcommand{\Ocov}{\mathcal{O}_{\mathrm{cov}}}
+\newcommand{\Ophys}{\mathcal{O}_{\mathrm{phys}}}
+\newcommand{\Lphys}{\mathcal{L}_{\mathrm{phys}}}
+\newcommand{\Lcov}{\mathcal{L}_{\mathrm{cov}}}
+\newcommand{\GDW}{\mathcal{G}_{\mathrm{DW}}}
+\newcommand{\Dhat}{\widehat{D}}
+\newcommand{\code}[1]{{\normalfont\nolinkurl{#1}}}
+
+\title{\vspace{-1.2cm}\bfseries Full-Spacetime 2D $(r,\theta)$ One-Loop Quantum Gravity on 3-Charge Unequal-Spin 5D $\mathcal{N}=2$ $\mathrm{U}(1)^3$ STU Gauged Supergravity $\AdS_5$ Black Holes\\[4pt]
+\large 32-Component Covariant DeWitt 4-Parameter $R_\xi$ Gauge Invariance, $3\times 3$ Sherman--Morrison Norm-Flip Theorem, Dynamical FKS Attractor Gapping, 28-Component Complex SUSY Gravitino+2-Gaugino Pairing, and Exact $\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$ Locking}
+
+\author{Edwin Rosero\thanks{Independent Researcher. Computational architecture, symbolic/numerical implementation, and verification assisted by Google Gemini. Standalone code, archived datasets, figure scripts, and 5-gate verification harness: \url{https://github.com/walkthroughwonder/ads5-stu-3charge-1loop-qg}. Companion papers in this series: Paper~I (Zenodo DOI \href{https://doi.org/10.5281/zenodo.24717016}{10.5281/zenodo.24717016}), Paper~II (Zenodo DOI \href{https://doi.org/10.5281/zenodo.24738198}{10.5281/zenodo.24738198}), Paper~III (Zenodo DOI \href{https://doi.org/10.5281/zenodo.24760109}{10.5281/zenodo.24760109}), Paper~IV (Zenodo DOI \href{https://doi.org/10.5281/zenodo.25087061}{10.5281/zenodo.25087061}), and Paper~V (\url{https://github.com/walkthroughwonder/kerr-ads4-dewitt-rxi-susy-audit}).}}
+
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.4cm}
+
+\begin{abstract}
+We present a standalone, zero-finite-difference, full-spacetime 2D $(r,\theta)$ spectral one-loop quantum gravity study of general 3-charge, unequal-spin ($a \neq b$, $q_1 \neq q_2 \neq q_3$) $\AdS_5$ black holes in 5D $\mathcal{N}=2$ $\mathrm{U}(1)^3$ STU gauged supergravity (Wu~2012), coupling all 32 bosonic fluctuations (15 graviton $h_{ab}$, 15 Maxwell--Chern--Simons gauge fields $a^i_b$, and 2 dynamical dilatons $\delta\phi_\alpha$) and all 28 fermionic fluctuations (20 Rarita--Schwinger gravitino $\psi_a$ and 8 gauginos $\chi^{(\alpha)}$). Starting directly from the raw quadratic supergravity action with the exact spatially varying $32\times 32$ DeWitt supermetric $\GDW(r,\theta)$, Gibbons--Hawking--Perry conformal rotation, and 4-parameter covariant $R_\xi = (\xi_g,\xi_{A_1},\xi_{A_2},\xi_{A_3})$ gauge fixing, we verify all 32 linearized equations non-circularly against coordinate-space automatic differentiation to $5.64\times 10^{-16}$ (Euclidean) and $5.74\times 10^{-16}$ (Lorentzian), and verify all 7 covariant DeWitt algebraic oracles to $10^{-15}$--$10^{-12}$. On the static 3-charge RN--STU limit, a completely zero-shared-code 12-component 1D radial ODE solver validates our 2D code to 12--13 significant digits ($4.81\times 10^{-13}$ at $n_\tau=3$), confirms an exact $3\times 3$ Sherman--Morrison covariant DeWitt norm-flip theorem (yielding the exact 5D equal-charge ratio $\lambda_n^{\mathrm{cov}}/\lambda_n^{\mathrm{dec}} = -1/(2+6g^2 R^2)$, verified to $3.62\times 10^{-7}$), and demonstrates live dynamical Ferrara--Kallosh--Strominger (FKS) attractor gapping of both dilatons ($\operatorname{Re}\lambda = +0.1232 > 0$ coupled vs.\ $-0.000545 < 0$ vector-decoupled at $T_H=10^{-4}$). On 3-charge unequal-spin 1/16-BPS black holes (Benchmark~A: $a=0.20, b=0.35, \delta_1=0.55, \delta_2=0.70, \delta_3^*=0.826940$), our 2D 32-component solver reproduces zero-free-parameter analytic NHEG/BHIT $\mathrm{SL}(2,\mathbb{R})$ tensor zero-mode slopes to $0.029\%$ on the real near-BPS slice ($69.8369$ vs.\ $69.8571$), $0.033\%$ on the complexified Wu SUSY saddle ($69.8342 - 0.0248\ii$), and $0.048\%$ on equal-spin 3-charge CLP ($67.6377$ vs.\ $67.6701$), while maintaining 5-corner 4-parameter $R_\xi$ invariance to $8.20\times 10^{-4}$ ($n_\tau=2$) and $1.21\times 10^{-4}$ ($n_\tau=1$ FKS dilaton--vector pair) across a $6.25\times$ sweep ($+525\%$ from $0.4$ to $2.5$). In the $n_\tau=3$ sector, we falsify an apparent complex conjugate pair ($0.1378 \pm 0.0106\ii$ at $r_0=0.06$) as a Breitenlohner--Freedman ($m_\phi^2 L^2=-4$) dilaton box-continuum crossing artifact that disappears cleanly to real $0.1413$ at $r_0=0.12$, with zero genuine $\PT$-breaking exceptional points below the $\AdS_5$ vector continuum edge. In the 28-component fermionic sector on the complexified Wu saddle ($\beta(\Omega_a+\Omega_b-\sum_i\Phi_i+1)=-2\pi\ii$), we verify global 2D Killing spinors to $1.89\times 10^{-10}$ (vs.\ $3.56\times 10^{-3}$ on the real slice), construct the non-circular $32\times 28$ local-SUSY map $S_{\epsilon_-}$ ($5.28\times 10^{-9}$ gauge-to-gauge; $3.32\times 10^8\times$ on-shell suppression with all five bosonic blocks excited), and compute the holonomy-shifted gravitino ladder $|\lambda_{n_\tau}^{\mathrm{RS}}|/T_H = |n_\tau + \frac{1}{2}|c_{\mathrm{RS}}$ ($c_{\mathrm{RS}}\approx 7.342$, conjugate pairing $3.56\times 10^{-4}$, strictly gapped $G_{\pm 1/2}$ and gauginos, and $0.065\%$ analytic agreement on equal-spin CLP). Finally, exact zero-FD thermodynamics proves the $5\times 5$ susceptibility reduction $\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$ (one finite eigenvalue $+0.18846$ plus four $O(1/T_H)$ diverging eigenvalues) and the exact $\mathrm{SU}(1,1|1)$ locking identity $K_R^{\mathrm{hol}}/C_{\mathrm{Sch}} = 1$ ($0.99970$--$0.99977$ across three benchmarks). These independent symbolic and numerical results are packaged with an automated 5-gate verification suite and offered openly for peer critique.
+\end{abstract}
+
+\tableofcontents
+\vspace{0.2cm}
+
+\section{Introduction and Scope}
+\label{sec:intro}
+
+The low-temperature quantum statistical mechanics of near-extremal and near-BPS black holes in $\AdS_5$ is governed by one-loop fluctuations of light near-horizon modes~\cite{Sen2012,Iliesiu2021,Heydeman2020,Boruch2022,Iliesiu2022,Kolanowski2024}. For minimal 5D $\mathcal{N}=2$ gauged supergravity (the equal-charge Chong--Cveti\v{c}--L\"u--Pope [CCLP] black hole~\cite{Chong2005b}), Paper~IV~\cite{Rosero2026d} established the full-spacetime 2D $(r,\theta)$ covariant DeWitt $R_\xi$ one-loop spectrum for all 20 bosonic and 20 fermionic components, falsified the decoupled-gauge $n_\tau=3$ $\PT$-EP bubble, and confirmed the complexified finite-$T_H$ supersymmetric saddle pairing~\cite{CaboBizet2018,Cassani2019}. Paper~V~\cite{Rosero2026e} subsequently extended the covariant DeWitt $R_\xi$ audit back to 4D Kerr, Kerr--$\AdS_4$, and 1/4-BPS Kerr--Newman--$\AdS_4$, establishing both the survival of genuine 4D $\PT$-breaking exceptional points and an exact Euclidean electric bilinear-norm sign-flip law $\lambda_n^{\mathrm{cov}}/\lambda_n^{\mathrm{dec}} = -1/(1+6g^2 R^2)$.
+
+Realistic holographic duals of $\mathcal{N}=4$ super-Yang--Mills on $S^3\times\mathbb{R}$ at generic chemical potentials, however, require moving beyond minimal gauged supergravity to the full 3-charge $\mathrm{U}(1)^3$ STU truncation of 5D $\mathcal{N}=2$ gauged supergravity coupled to two vector multiplets~\cite{Gunaydin1984,Gunaydin1985,Behrndt1999,Cvetic1999,Chong2005a,Kunduri2006,Wu2012}. Going from minimal 5D CCLP ($20_B + 20_F$) to general 3-charge unequal-spin Wu black holes ($32_B + 28_F$) introduces five genuinely new structural features that cannot be seen in minimal supergravity:
+\begin{enumerate}
+  \item \textbf{Two dynamical dilatons at the $\AdS_5$ Breitenlohner--Freedman (BF) bound ($m_\phi^2 L^2 = -4$):} The scalars couple non-trivially to all three field strengths via the spatially varying gauge-kinetic couplings $X_i(r,\theta)^2$ and to the gravitational trace via the scalar potential $V = 4g^2\sum_i X_i$, generating a continuum down to $\lambda = 0$ in asymptotic $\AdS_5$ and testing the dynamical Ferrara--Kallosh--Strominger (FKS) attractor mechanism~\cite{Ferrara1995} directly in the full coupled one-loop PDE spectrum.
+  \item \textbf{Four-parameter covariant DeWitt $R_\xi$ gauge fixing $(\xi_g,\xi_{A_1},\xi_{A_2},\xi_{A_3})$ with a spatially varying supermetric $\GDW(r,\theta)$:} Because each gauge kinetic block carries a distinct scalar factor $X_i(r,\theta)^2$, constructing exact BRST-intertwining covariant gauge fixing requires the exact $32\times 32$ spatially varying DeWitt metric $\GDW(r,\theta)$ and exact $8\times 8$ ghost metric $M_8(r,\theta) = \operatorname{diag}(I_5, X_1^2, X_2^2, X_3^2)$.
+  \item \textbf{Matrix-valued $3\times 3$ covariant DeWitt norm-flip and Cveti\v{c}--Gubser flavor instabilities:} Three independent $\mathrm{U}(1)$ gauge fields produce a $3\times 3$ grand-canonical susceptibility matrix $\chi_{ij}$ (or $5\times 5$ including two unequal spins) with both positive $R$-charge and negative Cveti\v{c}--Gubser relative-flavor eigenvalues~\cite{Cvetic1999}, testing how a rank-1 Sherman--Morrison gravitational shift acts on a multi-charge system.
+  \item \textbf{28-component gravitino + 2-gaugino mixing and $32\times 28$ local-SUSY intertwining:} The two vector-multiplet gauginos $\chi^{(1,2)}$ mix directly with the 20-component gravitino $\psi_a$ through the background dilaton gradients $\nabla_a\phi_\alpha$, field strengths $X_i F^i_{cd}$, and superpotential derivatives $\partial_\alpha W$, requiring an exact 28-component local-SUSY gauge lift $\mathcal{G}_F$ and an exact $32\times 28$ Bose--Fermi map $S_{\epsilon_-}$ connecting all five bosonic field blocks ($h, a^1, a^2, a^3, \delta\phi_\alpha$) to $(\psi_a,\chi^{(\alpha)})$.
+  \item \textbf{Five-to-one symmetry reduction $\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$ and $\mathrm{SU}(1,1|1)$ super-Schwarzian locking:} Unequal-spin 3-charge $\AdS_5$ black holes carry five commuting $\mathrm{U}(1)$ symmetries ($\mathrm{U}(1)_\phi\times\mathrm{U}(1)_\psi\times\mathrm{U}(1)_1\times\mathrm{U}(1)_2\times\mathrm{U}(1)_3$). Only a single linear combination---the unbroken $R$-symmetry---should remain finite in the 1/16-BPS limit, with its compressibility locked by $\mathrm{SU}(1,1|1)$ supersymmetry to the gravitational Schwarzian coupling $C_{\mathrm{Sch}}$.
+\end{enumerate}
+
+The purpose of Paper~VI is to solve and verify all five of these problems directly from the raw quadratic 5D STU supergravity action without approximation, fitting parameters, or finite-difference derivative truncation, and to report both positive confirmations and negative falsifications honestly. Throughout, we present our results as independently reproducible numerical and symbolic computations open to peer verification rather than settled analytical proofs, and we explicitly disclose AI assistance (Google Gemini) in code development and verification.
+
+\section{Raw 5D \texorpdfstring{$\mathcal{N}=2$ $\mathrm{U}(1)^3$}{N=2 U(1)3} STU Action, Wu Background, and 32-Component Covariant DeWitt \texorpdfstring{$R_\xi$}{R-xi} Oracles (Gate \texttt{P6-00})}
+\label{sec:core}
+
+\subsection{Action, Dilaton Parameterization, and Wu (2012) Background}
+The bosonic sector of 5D $\mathcal{N}=2$ $\mathrm{U}(1)^3$ STU gauged supergravity (setting $16\pi G_5 = 1$ in the action variation and $g = 1/L = 1$ in numerical benchmarks) is~\cite{Gunaydin1985,Behrndt1999,Wu2012}:
+\begin{equation}
+\label{eq:stu_action}
+I_B = -\int \dd^5 x\,\sqrt{-g}\left[R + 4g^2\sum_{i=1}^3 X_i - \frac{1}{2}\sum_{\alpha=1}^2 (\nabla\phi_\alpha)^2 - \frac{1}{4}\sum_{i=1}^3 X_i^2 (F^i)^2\right]
++ \int A^1 \wedge F^2 \wedge F^3,
+\end{equation}
+where the three positive scalar moduli satisfy $X_1 X_2 X_3 = 1$ and are parameterized in terms of two canonically normalized dilatons $(\phi_1, \phi_2)$ via
+\begin{equation}
+\label{eq:X_dil}
+X_i = \exp\!\left(-\sum_{\alpha=1}^2 c_{\alpha i}\,\phi_\alpha\right), \qquad
+c_{\alpha i} = \begin{pmatrix}
+\frac{1}{\sqrt{6}} & \frac{1}{\sqrt{6}} & -\frac{2}{\sqrt{6}} \\
+\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{2}} & 0
+\end{pmatrix},
+\end{equation}
+which obeys $\sum_{i=1}^3 c_{\alpha i} = 0$, $\sum_{i=1}^3 c_{\alpha i} c_{\beta i} = \delta_{\alpha\beta}$, and $\sum_{\alpha=1}^2 c_{\alpha i} c_{\alpha j} = \delta_{ij} - \frac{1}{3}$. In Wu's conventions~\cite{Wu2012}, $X_i = H^{1/3}/H_i$ (the inverse of the KLR convention $X^i_{\mathrm{KLR}} = X_i^{-1}$~\cite{Kunduri2006}), so the gauge-kinetic coupling is $X_i^2 = H^{2/3}/H_i^2$ and the scalar potential is $V = 4g^2\sum_i X_i = 4g^2\sum_i (X^i_{\mathrm{KLR}})^{-1}$. The background field equations in $D=5$ are the trace-reversed Einstein equation (with exact $D=5$ trace factor $\frac{1}{2(D-2)} = \frac{1}{6}$), three Maxwell--Chern--Simons equations, and two dilaton equations:
+\begin{align}
+\label{eq:bg_eom}
+R_{ab} + \frac{4}{3}g^2\eta_{ab}\sum_{i=1}^3 X_i - \frac{1}{2}\sum_{\alpha=1}^2 \nabla_a\phi_\alpha\nabla_b\phi_\alpha - \frac{1}{2}\sum_{i=1}^3 X_i^2\!\left(F^i_{ac}F^i_b{}^c - \frac{1}{6}\eta_{ab}F^i_{cd}F^{i\,cd}\right) &= 0, \\
+\nabla_b\!\left(X_i^2 F^{i\,ba}\right) + \kappa_{\mathrm{CS}}\,\varepsilon^{abcde} F^j_{bc} F^k_{de} &= 0, \\
+\Box\phi_\alpha + \frac{1}{2}\sum_{i=1}^3 c_{\alpha i} X_i^2 F^i_{cd}F^{i\,cd} - 4g^2\sum_{i=1}^3 c_{\alpha i} X_i &= 0,
+\end{align}
+with $(i,j,k)$ cyclic and $\kappa_{\mathrm{CS}} = +\frac{1}{4}$ in Lorentzian signature ($\kappa_{\mathrm{CS}} = -\frac{\ii}{4}$ under Wick rotation $t = -\ii\tau$ to Euclidean signature).
+
+Our primary unequal-spin, 3-unequal-charge 1/16-BPS Wu benchmark (Benchmark~A) fixes $a=0.20$, $b=0.35$, $\delta_1=0.55$, $\delta_2=0.70$, $g=1$, and solves the tangent BPS bound $M = g J_a + g J_b + \sum_{i=1}^3 Q_i$ together with the double-root horizon $\Delta_r(r_*)=\Delta_r'(r_*)=0$ to obtain
+\begin{equation}
+\delta_3^* = 0.826940012781, \quad m_* = 0.178277164812, \quad r_+^* = 0.184103850302, \quad S_* = 1.05992465,
+\end{equation}
+with charges $Q^* = (0.219671, 0.326999, 0.434014)$, $J^* = (0.091344, 0.265974)$, and BPS saturation residual $6.66\times 10^{-16}$. All geometric quantities and covariant derivatives are evaluated via exact 2-jet forward-mode automatic differentiation (\code{ComplexDual}, \code{ComplexJet2}, \code{ObjJet2}) with factored horizon polynomial $\Delta_r(r) = (r^2-r_+^2)(g^2 r^4 + \cdots)$ to eliminate near-horizon floating-point cancellation. At $T_H=10^{-3}$, we also construct the exact complexified finite-$T_H$ supersymmetric Wu saddle satisfying $\beta(\Omega_a + \Omega_b - \sum_i\Phi_i + 1) = -2\pi\ii$, yielding
+\begin{equation}
+m = 0.17827623 + 0.00056080\,\ii, \qquad r_+ = 0.18491938 + 0.00028560\,\ii,
+\end{equation}
+with holonomy ratio $-0.999999999997 - 8.83\times 10^{-14}\ii$. Across all five tested regimes (Euclidean and Lorentzian real near-BPS bulk, $u=r-r_+=10^{-9}$ near-horizon, complex SUSY saddle, and static 3-charge RN--STU), every background field equation holds to $10^{-16}$--$10^{-15}$ in the bulk ($1.47\times 10^{-8}$ at $u=10^{-9}$), and horizon bolt regularity holds to $1.66\times 10^{-13}$ at $u=10^{-13}$.
+
+\subsection{32-Component DeWitt Supermetric, 4-Parameter Covariant \texorpdfstring{$R_\xi$}{R-xi}, and Non-Circular Oracles}
+Grouping the 32 orthonormal-frame fluctuations as $\Phi = (h_{ab}\,[15],\; a^1_b\,[5],\; a^2_b\,[5],\; a^3_b\,[5],\; \delta\phi_1,\;\delta\phi_2)$, the exact quadratic action defines a spatially varying $32\times 32$ DeWitt supermetric (incorporating Gibbons--Hawking--Perry conformal rotation~\cite{Gibbons1978}):
+\begin{equation}
+\label{eq:dewitt_32}
+\langle \Phi_1, \GDW \Phi_2 \rangle = \int \dd^5 x\,\sqrt{g}\left[\frac{1}{2} h_1^{ab} h_{2\,ab} - \frac{1}{4} h_1\,h_2 + \sum_{i=1}^3 X_i(r,\theta)^2\, a_1^{i\,b} a_{2\,b}^i + \sum_{\alpha=1}^2 \delta\phi_{1\,\alpha}\,\delta\phi_{2\,\alpha}\right].
+\end{equation}
+The eight infinitesimal gauge parameters $\Lambda = (\xi_a\,[5], \lambda^1, \lambda^2, \lambda^3)$ act via the exact $32\times 8$ gauge lift $\mathcal{G}_{\mathrm{lift}}\Lambda$:
+\begin{equation}
+\delta h_{ab} = 2\nabla_{(a}\xi_{b)}, \qquad
+\delta a^i_b = \nabla_b\lambda^i + \xi^c F^i_{cb}, \qquad
+\delta\phi_\alpha = \xi^c \nabla_c\phi_\alpha.
+\end{equation}
+Defining the exact DeWitt adjoint gauge-fixing functional $\mathcal{B}_{\mathrm{cov}} = -M_8^{-1}\mathcal{G}_{\mathrm{lift}}^\dagger \GDW$ with spatially varying $8\times 8$ ghost metric $M_8(r,\theta) = \operatorname{diag}(\eta_{ab}, X_1^2, X_2^2, X_3^2)$, its explicit components are
+\begin{align}
+(\mathcal{B}_{\mathrm{cov}}\Phi)_a &= \nabla^b h_{ab} - \frac{1}{2}\nabla_a h - \sum_{i=1}^3 X_i^2 F^i_{ab} a^{i\,b} - \sum_{\alpha=1}^2 (\nabla_a\phi_\alpha)\,\delta\phi_\alpha, \\
+(\mathcal{B}_{\mathrm{cov}}\Phi)_{5+i} &= \nabla^b a^i_b + 2\bigl(\nabla^b\ln X_i\bigr) a^i_b.
+\end{align}
+The 4-parameter covariant DeWitt $R_\xi$ generalized eigenvalue problem is then
+\begin{equation}
+\label{eq:ocov_32}
+\Ocov(\xi_g, \xi_{A_1}, \xi_{A_2}, \xi_{A_3})\Phi = \lambda\Phi, \quad
+\Ocov := \Ophys + \mathcal{G}_{\mathrm{lift}}\Xi\mathcal{B}_{\mathrm{cov}}, \quad
+\Xi := \operatorname{diag}(\xi_g I_5, \xi_{A_1}, \xi_{A_2}, \xi_{A_3}),
+\end{equation}
+where $\Ophys := \GDW^{-1}\Lphys$ and the $8\times 8$ covariant Faddeev--Popov ghost operator is $\mathcal{K}_{\mathrm{cov}} := \mathcal{B}_{\mathrm{cov}}\mathcal{G}_{\mathrm{lift}}$, so the pure-gauge sector of $\Ocov$ carries eigenvalues of $\Xi\,\mathcal{K}_{\mathrm{cov}}$.
+
+We subject $\Ophys$ and $\Ocov$ to two non-circular tests in \texttt{p6\_00\_stu5d\_dewitt\_core.py}: (i) pointwise coordinate-space automatic differentiation of the full nonlinear STU equations~\eqref{eq:bg_eom} via nested \code{ObjJet2(ComplexDual)} numbers on generic complex random 2-jets; and (ii) all seven 2D patch algebraic oracles (\code{1A}--\code{1E}) at four distinct gauge parameters $\xi_g=0.4$, $\xi_A=(1.3, 1.9, 2.5)$ on a $28\times 28$ Chebyshev patch. Table~\ref{tab:oracles} summarizes the results.
+
+\begin{table}[htbp]
+\centering
+\caption{Gate \code{P6-00} non-circular verification of the 32-component STU linearized operator $\Ophys$ and 4-parameter covariant DeWitt $R_\xi$ system at $\xi_g=0.4$, $\xi_A=(1.3,1.9,2.5)$ in both Euclidean and Lorentzian signatures.}
+\label{tab:oracles}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Oracle / Identity & Euclidean & Lorentzian \\
+\midrule
+Coord-AD linearization $\Ophys$ (all 32 comp.) & $5.64\times 10^{-16}$ & $5.74\times 10^{-16}$ \\
+\quad Graviton $h_{ab}$ / Vectors $a^i_b$ / Dilatons $\delta\phi_\alpha$ & $5.90 / 4.94 / 4.72\times 10^{-16}$ & $6.77 / 4.07 / 5.15\times 10^{-16}$ \\
+\code{1A}: Gauge invariance $\Lphys \mathcal{G}_{\mathrm{lift}}\Lambda = 0$ & $7.23\times 10^{-13}$ & $1.69\times 10^{-12}$ \\
+\code{1B\_phys}: $\langle\Phi_1(-k),\Lphys(+k)\Phi_2\rangle = \langle\Lphys(-k)\Phi_1,\Phi_2\rangle$ & $1.39\times 10^{-15}$ & $2.47\times 10^{-16}$ \\
+\code{1B\_cov}: $\langle\Phi_1(-k),\Lcov(+k)\Phi_2\rangle = \langle\Lcov(-k)\Phi_1,\Phi_2\rangle$ & $4.99\times 10^{-15}$ & $3.15\times 10^{-16}$ \\
+\code{1C}: BRST intertwining $\Ocov \mathcal{G}_{\mathrm{lift}} = \mathcal{G}_{\mathrm{lift}}\Xi\mathcal{K}_{\mathrm{cov}}$ & $1.84\times 10^{-12}$ & $2.86\times 10^{-12}$ \\
+\code{1D\_cov}: $\mathcal{B}_{\mathrm{cov}}\Ocov = \mathcal{K}_{\mathrm{cov}}\Xi\mathcal{B}_{\mathrm{cov}}$ & $3.10\times 10^{-12}$ & $6.70\times 10^{-12}$ \\
+\code{1D\_phys}: Bianchi identity $\mathcal{B}_{\mathrm{cov}}\Ophys = 0$ & $2.33\times 10^{-12}$ & $4.06\times 10^{-12}$ \\
+\code{1E}: Exact DeWitt adjoint $\langle\Lambda,M_8\mathcal{B}_{\mathrm{cov}}\Phi\rangle = -\langle\mathcal{G}_{\mathrm{lift}}\Lambda,\GDW\Phi\rangle$ & $4.13\times 10^{-15}$ & $1.30\times 10^{-14}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Zero-Shared-Code 1D Static 3-Charge Benchmark, \texorpdfstring{$3\times 3$}{3x3} Sherman--Morrison Norm-Flip Theorem, and FKS Attractor Gapping (Gate \texttt{P6-01})}
+\label{sec:1d}
+
+To validate our 2D solver independently and establish the multi-charge covariant DeWitt norm-flip mechanism analytically, \code{p6_01_stu5d_1d_benchmark.py} implements a completely zero-shared-code 12-component 1D radial ODE system (importing zero geometry or operator code from \code{p6_00}) for static 3-charge Behrndt--Cveti\v{c}--Sabra RN--STU black holes~\cite{Behrndt1999} ($r_*=0.70$, $q=(0.70, 1.00, 1.921218)$, $m_*=4.607582$, $S_*=10.203627$, $L_2^2=0.066613$). The 12 $S^3$-invariant fields $(h_{00}, h_{11}, h_{01}, h_\Omega, a^1_0, a^1_1, a^2_0, a^2_1, a^3_0, a^3_1, \delta\phi_1, \delta\phi_2)$ and 5 ghosts satisfy all 1D background EOMs to $9.33\times 10^{-15}$, the First Law to $2.79\times 10^{-15}$, $\chi_{3\times 3}$ symmetry to $8.33\times 10^{-16}$, and all seven 1D algebraic oracles to $3.63\times 10^{-16}$--$7.52\times 10^{-14}$.
+
+\subsection{12--13 Digit Zero-Shared-Code 1D vs.\ 2D Parity and 8-Digit \texorpdfstring{$R_\xi$}{R-xi} Invariance}
+Cross-checking the standalone 1D solver against our full 2D 32-component code \code{p6_00} at $T_H=0.05$ yields exact eigenvalue agreement to 12--13 significant digits across all Matsubara sectors:
+\begin{equation}
+\text{1D vs.\ 2D rel.\ diff.}:\quad
+8.11\times 10^{-12}\;(n_\tau=1),\quad
+1.92\times 10^{-12}\;(n_\tau=2),\quad
+4.81\times 10^{-13}\;(n_\tau=3).
+\end{equation}
+Varying all four gauge parameters independently at $T_H=3\times 10^{-4}$ confirms 8-digit covariant $R_\xi$ invariance on every zero mode: relative spread $3.60\times 10^{-8}$ on $\mathrm{SL}(2,\mathbb{R})$ ($n_\tau=2$) and $(1.21\times 10^{-7}, 1.77\times 10^{-7}, 6.63\times 10^{-8})$ across the three $\mathrm{U}(1)^3$ modes ($n_\tau=1$).
+
+\subsection{Exact \texorpdfstring{$3\times 3$}{3x3} Sherman--Morrison Covariant DeWitt Norm-Flip Theorem}
+Generalizing Paper~V's 4D single-charge theorem~\cite{Rosero2026e} to three coupled gauge fields with dilatons, projecting the three large $\mathrm{U}(1)^3$ gauge zero modes $a^i = \dd\Lambda^i$ into the covariant DeWitt gauge $\mathcal{B}_{\mathrm{cov}}\Phi = 0$ induces a rank-1 metric-vector mixing through the single $\AdS_2$ gravitational diffeomorphism $\xi_a$. Evaluating the projected bilinear DeWitt norm yields the exact $3\times 3$ Sherman--Morrison norm matrix:
+\begin{equation}
+\label{eq:sherman_morrison}
+N^{\mathrm{COV}}_{ij} = X_i^2\delta_{ij} + \frac{(X_i^2|E_i^*|)(X_j^2|E_j^*|)}{2 L_2^{-2} - \sum_{k=1}^3 X_k^2 |E_k^*|^2}, \quad
+\left.\frac{\lambda_n^{\mathrm{COV}}}{T_H}\right|_{\mathrm{U}(1)^3} = \frac{8\pi^2 n}{S_*}\operatorname{eig}\!\bigl[(N^{\mathrm{COV}})^{-1}\chi_{3\times 3}\bigr],
+\end{equation}
+where $E_i^*$ are the extremal near-horizon electric fields and $\chi_{ij} = \partial Q_i/\partial\Phi_j|_{T_H}$ is the $3\times 3$ charge susceptibility matrix. At our unequal-charge benchmark, $\chi_{3\times 3}$ has two negative Cveti\v{c}--Gubser relative-flavor eigenvalues $(-6.4352, -4.7037)$ and one positive symmetric $R$-charge eigenvalue $(+4.7840)$, while $2L_2^{-2} = 30.0242 < \sum_k X_k^2 |E_k^*|^2 = 32.4887$ makes the rank-1 denominator strictly negative. Consequently:
+\begin{itemize}
+  \item In decoupled gauge ($\Odec$), the three $\mathrm{U}(1)^3$ slopes are $(-76.9556, -25.3389, +34.4091)$.
+  \item In covariant DeWitt gauge ($\Ocov$), the two Cveti\v{c}--Gubser flavor modes retain ordinary electric DeWitt norm ($\mathrm{DW} < 0$) and stay nearly unchanged at $(-76.1706, -24.7168)$, whereas the thermodynamically stable $R$-charge mode ($\chi > 0$) flips its Euclidean DeWitt bilinear norm sign ($\mathrm{DW} = +0.0232 > 0$) and flips its eigenvalue sign from $+34.4091$ to $\mathbf{-2.9254}$!
+\end{itemize}
+At $T_H=5\times 10^{-5}$ ($N_y=136$), the live 1D ODE yields $\mathrm{SL}(2,\mathbb{R})$ slope $+30.8318$ vs.\ analytic $+30.8372$ ($0.018\%$, $\mathrm{DW}=+0.500$) and $\mathrm{U}(1)^3$ slopes $(-78.3951, -24.9876, -2.9031)$ matching Eq.~\eqref{eq:sherman_morrison} to $(2.92\%, 1.10\%, 0.76\%)$ with exact predicted DeWitt norm signs $(-0.568, -0.848, +0.023)$; see Figure~\ref{fig:p6}(a). Furthermore, in the equal-charge 5D RN--$\AdS_5$ limit ($X_i=1$, $|E_i^*|=E_*$), the two relative flavor modes decouple from gravity while the symmetric $R$-charge mode obeys the exact 5D closed-form ratio
+\begin{equation}
+\label{eq:5d_normflip_law}
+\frac{\lambda_n^{\mathrm{COV}}}{\lambda_n^{\mathrm{DEC}}} = -\frac{1}{2 + 6 g^2 R^2} \qquad \text{(5D STU/RN--}\AdS_5\text{, cf.\ } -\frac{1}{1+6g^2 R^2}\text{ in 4D RN--}\AdS_4\text{ \cite{Rosero2026e})},
+\end{equation}
+verified at horizon radius $R = 0.80$ ($+71.667582 \to -12.271846$, ratio $-0.171233$) to $3.62\times 10^{-7}$.
+
+\subsection{Live Dynamical FKS Attractor Gapping of Both Dilatons}
+At $T_H=10^{-4}$, we directly test the dynamical Ferrara--Kallosh--Strominger attractor mechanism~\cite{Ferrara1995} in the 12-component 1D ODE by comparing the full coupled graviton--vector--dilaton spectrum against the truncated spectrum obtained by switching off the vector--dilaton cross-couplings while keeping the background fixed:
+\begin{itemize}
+  \item \textbf{Full coupled 12-comp system:} Lowest dilaton-dominated modes ($p > 0.88$) sit at $\operatorname{Re}\lambda = \mathbf{+0.123204}$ and $+0.128392$ (strictly positive and gapped; zero tachyonic instabilities).
+  \item \textbf{Vector-decoupled truncation:} The lowest dilaton eigenvalue drops to $\lambda = \mathbf{-0.000545 < 0}$ (falsely tachyonic!).
+\end{itemize}
+Thus the background electric fluxes $X_i^2 F^i_{cd}F^{i\,cd}$ dynamically lift both BF-bound dilatons ($m_\phi^2 L^2 = -4$) strictly above zero in the exact coupled one-loop spectrum.
+
+\section{Full 2D 32-Component Bosonic Spectrum, 4-Parameter \texorpdfstring{$R_\xi$}{R-xi} Invariance, and \texorpdfstring{$n_\tau=3$ $\PT$-EP}{n-tau=3 PT-EP} Audit (Gate \texttt{P6-02})}
+\label{sec:2d_bosonic}
+
+We discretize Eq.~\eqref{eq:ocov_32} over the entire spacetime $r \in [r_+, \infty)$, $\theta \in [0, \pi/2]$ via the exact compactification $r(y) = r_+ + r_0 y^2/(1-y^2)$ ($y\in[0,1]$) with folded even/odd Chebyshev parity at the smooth horizon bolt $y=0$ and normalizable UV envelopes $w_h = w_A = w_\phi = (1-y^2)^1$ with Dirichlet boundary condition at $y=1$ (excluding non-normalizable $\AdS_5$ sources while preserving smooth decay for all vector modes below the continuum edge $\lambda_{\mathrm{cont}}^{\mathrm{vec}}=1$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_p6_5d_stu_3charge.png}
+\caption{Summary of full-spacetime 2D $(r,\theta)$ one-loop quantum gravity results on 3-charge unequal-spin 5D STU $\AdS_5$ black holes (all data plotted directly from archived Gates \code{P6-01}--\code{P6-04} JSONs). \textbf{(a)} Static 3-charge RN--STU low-$T_H$ scaling confirming the $3\times 3$ Sherman--Morrison covariant DeWitt norm-flip theorem, 13-digit 1D-vs.-2D parity, and live FKS dilaton attractor gapping. \textbf{(b)} Full 2D 32-component $\mathrm{SL}(2,\mathbb{R})$ tensor zero-mode slopes across Benchmarks~A (real near-BPS and complexified Wu SUSY saddle), B, and C matching zero-parameter analytic NHEG/BHIT predictions to $0.029\%$--$0.227\%$, with inset showing 5-corner 4-parameter $R_\xi$ invariance ($8.2\times 10^{-4}$). \textbf{(c)} Full 2D 28-component gravitino + 2-gaugino holonomy-shifted ladder on the complexified Wu saddle showing exact $|n_\tau+\frac{1}{2}|c_{\mathrm{RS}}$ scaling, gapped $G_{\pm 1/2}$ and gauginos, real near-BPS shift ($13.26$), and $32\times 28$ local-SUSY map $S_{\epsilon_-}$. \textbf{(d)} Exact zero-FD $5\times 5$ susceptibility reduction $\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$, $\mathrm{SU}(1,1|1)$ locking $K_R^{\mathrm{hol}}/C_{\mathrm{Sch}} = 1$, and $n_\tau=3$ BF-box $\PT$-EP falsification.}
+\label{fig:p6}
+\end{figure}
+
+\subsection{2D \texorpdfstring{$\mathrm{SL}(2,\mathbb{R})$}{SL(2,R)} Zero Modes Across Three 1/16-BPS Benchmarks and Complex SUSY Saddle}
+Table~\ref{tab:sl2r_2d} summarizes our full 2D 32-component $\mathrm{SL}(2,\mathbb{R})$ tensor zero-mode results across three distinct 1/16-BPS 3-charge benchmarks: Benchmark~A ($a=0.20, b=0.35, \delta_1=0.55, \delta_2=0.70, \delta_3^*=0.826940$), Benchmark~B ($a=0.25, b=0.40, \delta_1=0.65, \delta_2=0.80, \delta_3^*=0.479378$), and Benchmark~C equal-spin 3-charge CLP ($a=b=0.28, \delta_1=0.50, \delta_2=0.65, \delta_3^*=0.910186$). On Benchmark~A, three-grid refinement at $T_H=10^{-3}$ ($24\times 8 \to 28\times 10 \to 34\times 12$, $r_0=0.01$) yields $\lambda_2^{\mathrm{ten}}/T_H = 69.7918 \to 69.7728 \to 69.7588$ (relative drift $2.01\times 10^{-4}$), and lowering $T_H$ from $3\times 10^{-3}$ to $3\times 10^{-4}$ drives the 2D PDE slope monotonically to the zero-free-parameter analytic prediction $69.8571$ (Section~\ref{sec:nheg}) to $\mathbf{0.029\%}$ on the real near-BPS slice and $\mathbf{0.033\%}$ on the complexified Wu SUSY saddle, with $h_{\mathrm{frac}}=1.0000$, $\phi_{\mathrm{frac}}=3.97\times 10^{-9}$, and gauge residual $\mathcal{B}_{\mathrm{res}}=3.2\times 10^{-5}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Gate \code{P6-02A} full 2D 32-component $\mathrm{SL}(2,\mathbb{R})$ tensor zero mode ($n_\tau=2$) vs.\ zero-free-parameter analytic NHEG/BHIT slopes (Gate \code{P6-04}) across Benchmarks~A, B, and C.}
+\label{tab:sl2r_2d}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Benchmark / Regime & $T_H$ & Grid & $\lambda_2^{\mathrm{ten}}/T_H$ (2D PDE) & Analytic & Rel.\ err & $\mathcal{B}_{\mathrm{res}}$ & $h_{\mathrm{frac}}$ \\
+\midrule
+Bench~A Real Near-BPS & $3\times 10^{-3}$ & $32\times 10$ & $69.5781$ & $69.8571$ & $0.399\%$ & $5.02\times 10^{-6}$ & $0.9997$ \\
+Bench~A Real Near-BPS & $1\times 10^{-3}$ & $32\times 10$ & $69.7611$ & $69.8571$ & $0.138\%$ & $2.62\times 10^{-5}$ & $1.0000$ \\
+Bench~A Real Near-BPS & $3\times 10^{-4}$ & $32\times 10$ & $69.8369$ & $69.8571$ & $\mathbf{0.029\%}$ & $3.25\times 10^{-5}$ & $1.0000$ \\
+Bench~A Complex SUSY & $1\times 10^{-3}$ & $32\times 10$ & $69.7513 - 0.0826\ii$ & $69.8571$ & $0.152\%$ & $2.62\times 10^{-5}$ & $1.0000$ \\
+Bench~A Complex SUSY & $3\times 10^{-4}$ & $32\times 10$ & $69.8342 - 0.0248\ii$ & $69.8571$ & $\mathbf{0.033\%}$ & $3.24\times 10^{-5}$ & $1.0000$ \\
+\midrule
+Bench~B Large Hor. & $1\times 10^{-3}$ & $32\times 10$ & $61.0374$ & $60.8993$ & $0.227\%$ & $1.33\times 10^{-5}$ & $1.0000$ \\
+Bench~C Eq.-Spin CLP & $3\times 10^{-4}$ & $44\times 4$ & $67.6377$ & $67.6701$ & $\mathbf{0.048\%}$ & $9.47\times 10^{-6}$ & $1.0000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Five-Corner 4-Parameter \texorpdfstring{$R_\xi$}{R-xi} Sweep and 2D Rotating FKS Dilaton Gapping}
+Testing all five independent corners of $(\xi_g, \xi_{A_1}, \xi_{A_2}, \xi_{A_3}) \in [0.4, 2.5]^4$---namely $C_0=(1,1,1,1)$, $C_1=(0.4,0.4,0.4,0.4)$, $C_2=(2.5,2.5,2.5,2.5)$, $C_3=(0.4,1.3,1.9,2.5)$, and $C_4=(2.5,0.4,0.7,1.5)$, a $6.25\times$ gauge-parameter sweep ($+525\%$ from $0.4$ to $2.5$) under which the pure-gauge sector $\Xi\mathcal{K}_{\mathrm{cov}}$ of $\Ocov$ shifts linearly by $6.25\times$---we find:
+\begin{itemize}
+  \item \textbf{$n_\tau=2$ $\mathrm{SL}(2,\mathbb{R})$ tensor zero mode ($30\times 10$, $T_H=10^{-3}$):} $\lambda_2^{\mathrm{ten}}/T_H$ spans $[69.71363, 69.77085]$ across all five corners, a total relative spread of $\mathbf{8.20\times 10^{-4}}$.
+  \item \textbf{$n_\tau=1$ coupled FKS dilaton--vector pair ($34\times 10$, $T_H=10^{-3}$):} $\lambda = +0.107828 \pm 0.133566\ii$ ($C_0$), $+0.107844 \pm 0.133580\ii$ ($C_3$), $+0.107834 \pm 0.133572\ii$ ($C_4$), a 4-parameter $R_\xi$ spread of $\mathbf{1.21\times 10^{-4}}$ with $\phi_{\mathrm{frac}} = 0.86$ and strictly positive real part $\operatorname{Re}\lambda > 0$.
+  \item \textbf{$n_\tau=1$ subleading $h$--vector throat mode ($34\times 10$, $T_H=10^{-3}$):} $\lambda = -0.035769$ ($C_0$), $-0.035892$ ($C_3$), $-0.035488$ ($C_4$), a spread of $1.13\times 10^{-2}$ ($h_{\mathrm{frac}}=0.76$, $a_{\mathrm{frac}}=[0.13,0.07,0.04]$, $\phi_{\mathrm{frac}}=0.0014$), reflecting the negative Cveti\v{c}--Gubser flavor branch of $\chi_{5\times 5}$ (Section~\ref{sec:nheg}).
+  \item \textbf{Complexified SUSY Wu saddle at $n_\tau=1$ ($34\times 10$, $T_H=10^{-3}$):} All dilaton-dominated modes ($\phi_{\mathrm{frac}}>0.5$) remain strictly in the right half-plane with $\min\operatorname{Re}\lambda = +0.106489 > 0$ ($\lambda = +0.106489 + 0.133749\ii$, $+0.107211 - 0.133978\ii$, $+0.227698 - 0.097224\ii$), confirming 2D rotating FKS attractor gapping on the complex saddle as well.
+\end{itemize}
+
+\subsection{Falsification of Apparent \texorpdfstring{$n_\tau=3$}{n-tau=3} BF-Bound Dilaton Box-Continuum \texorpdfstring{$\PT$-EP}{PT-EP} Crossings}
+Because the two STU dilatons saturate the $\AdS_5$ Breitenlohner--Freedman bound ($m_\phi^2 L^2 = -4$, $\Delta_\phi = 2$), their asymptotic continuum extends continuously down to $\lambda_{\mathrm{cont}}^{\mathrm{dil}} = 0$. On any finite or compactified radial grid with effective outer scale $r_{\mathrm{eff}} \propto r_0 N_y^2$, this produces a tower of discretized pure-dilaton box states $\lambda_k^{\mathrm{box}} \sim (\pi/\ln r_{\mathrm{eff}})^2 > 0$. At $T_H = 0.012$ on a $28\times 8$, $r_0 = 0.06$ grid, a real bulk mode near $\lambda \approx 0.14$ collides with a pure-dilaton box state at $0.1317$, producing an apparent complex conjugate pair $0.1378 \pm 0.0106\ii$ ($\max|\operatorname{Im}\lambda| = 0.01058$). Simply increasing the radial scale to $r_0 = 0.12$ at $32\times 10$ shifts the pure-dilaton box states downward to $0.0874, 0.0898, 0.1264, 0.1275$ ($\phi_{\mathrm{frac}} = 0.84$--$1.00$), and the bulk mode immediately snaps back to \textbf{strictly real} $\mathbf{0.1413 + 0.0000\ii}$ ($\max|\operatorname{Im}\lambda| = 3.5\times 10^{-14}$). Scanning the higher-$\lambda$ sub-continuum window ($\operatorname{Re}\lambda < 0.99$, below the $\AdS_5$ Maxwell continuum edge $\lambda_{\mathrm{cont}}^{\mathrm{vec}} = 1$) at $T_H \in \{0.012, 0.016, 0.020\}$ confirms a 100\% real spectrum ($\max|\operatorname{Im}\lambda| = 4.64\times 10^{-15}$, $6.66\times 10^{-13}$, $1.66\times 10^{-13}$). This completes the cross-dimensional $\PT$-EP audit across Papers~IV--VI: genuine covariant DeWitt $\PT$-breaking exceptional points occur in 4D Kerr and KN--$\AdS_4$~\cite{Rosero2026e}, whereas both 5D minimal CCLP~\cite{Rosero2026d} and 5D 3-charge STU exhibit strictly real sub-continuum $n_\tau=3$ spectra in covariant DeWitt gauge.
+
+\section{28-Component Gravitino + 2-Gaugino Complex SUSY Saddle, \texorpdfstring{$32\times 28$ Local-SUSY Map $S_{\epsilon_-}$}{32x28 Local-SUSY Map S-eps}, and Holonomy Pairing (Gate \texttt{P6-03})}
+\label{sec:fermions}
+
+\subsection{Exact 28-Component Operator Oracles and Global 2D Killing Spinors}
+In 5D $\mathcal{N}=2$ $\mathrm{U}(1)^3$ STU gauged supergravity, the 28-component fermionic fluctuation $\Psi = (\psi_a\,[20], \chi^{(1)}\,[4], \chi^{(2)}\,[4])$ transforms under local supersymmetry $\eta$ via the exact gauge lift $\delta\Psi = \mathcal{G}_F^{(\pm)}\eta$, with components $(\Dhat_a^{(\pm)}\eta, \mathcal{A}_\pm^{(1)}\eta, \mathcal{A}_\pm^{(2)}\eta)$~\cite{Gunaydin1985,Kunduri2006}:
+\begin{align}
+\Dhat_a^{(\pm)} &= \nabla_a \mp \frac{\ii}{2}g\sum_{i=1}^3 A_{i,a} \pm \frac{g}{6}\!\left(\sum_{i=1}^3 X_i^{-1}\right)\Gamma_a + \frac{\ii}{24}\sum_{i=1}^3 X_i F^i_{cd}\bigl(\Gamma_a{}^{cd} - 4\delta_a^c\Gamma^d\bigr), \\
+\mathcal{A}_\pm^{(\alpha)} &= \frac{1}{2}\Gamma^a\nabla_a\phi_\alpha + \frac{\ii}{4}\sum_{i=1}^3 c_{\alpha i} X_i F^i_{cd}\Gamma^{cd} \pm g\sum_{i=1}^3 c_{\alpha i} X_i^{-1},
+\end{align}
+where the superpotential $W_{\mathrm{Wu}} = \frac{1}{3}\sum_i X_i^{-1}$ satisfies $6g^2[2W^2 - 3(\partial_\alpha W)^2] = 4g^2\sum_i X_i = V_{\mathrm{Wu}}$. The physical 28-component Rarita--Schwinger + 2-gaugino operator $\mathcal{R}_{28}^{(\pm)}$ couples $\psi_a$ and $\chi^{(\alpha)}$ via the exact mixing blocks $\mathcal{M}^{\psi\chi}_{a,\alpha}$, $\mathcal{M}^{\chi\psi}_{\alpha,a} = -\Gamma_a\mathcal{A}_\pm^{(\alpha)}$, and $\mathcal{M}^{\chi\chi}_{\alpha\beta}$ (giving pure $\AdS_5$ gaugino mass $+\frac{1}{2}g$, $\Delta_\chi = \frac{5}{2}$), and gauge-fixing with $\Gamma\cdot\psi$ produces $\mathcal{D}_{28}^{(\pm)}$ with pure diagonal principal symbol $\Gamma^b\nabla_b$ on all 28 components.
+
+On a $28\times 28$ 2D Chebyshev patch on generic non-extremal 3-charge unequal-spin Wu spacetime, both chiralities ($s_g = \pm 1$) pass exact local-SUSY gauge invariance and BRST intertwining:
+\begin{align}
+\|\mathcal{R}_{28}^{(\pm)}\mathcal{G}_F^{(\pm)}\eta\|/\mathrm{ref} &= 3.62\times 10^{-12}\;(+),\quad 3.57\times 10^{-12}\;(-), \\
+\|(\mathcal{D}_{28}^{(\pm)}\mathcal{G}_F^{(\pm)} - \mathcal{G}_F^{(\pm)}\mathcal{D}_{1/2}^{(\pm)})\eta\|/\mathrm{ref} &= 2.96\times 10^{-12}\;(+),\quad 2.92\times 10^{-12}\;(-).
+\end{align}
+Solving the global 2D Killing spinor system $\mathcal{G}_F^{(\pm)}\epsilon_\pm = 0$ (enforcing $\Dhat_a\epsilon = 0$ and $\mathcal{A}^{(1,2)}\epsilon = 0$ simultaneously on a $22\times 18$ grid over $r\in[0.55,2.0]$, $\theta\in(0,\pi/2)$) at $T_H=10^{-3}$ confirms exact global Killing spinors exclusively on the complexified Wu SUSY saddle:
+{\small
+\begin{align}
+\text{Complex }\epsilon_+(-\tfrac{1}{2},+\tfrac{1}{2},+\tfrac{1}{2}):&\quad \sigma_{\min} = \mathbf{1.894\times 10^{-10}}\;(\text{grav }1.89\times 10^{-10},\;\text{gaug }1.75\times 10^{-13}), \\
+\text{Complex }\epsilon_-(+\tfrac{1}{2},-\tfrac{1}{2},-\tfrac{1}{2}):&\quad \sigma_{\min} = \mathbf{1.894\times 10^{-10}}\;(\text{grav }1.89\times 10^{-10},\;\text{gaug }1.84\times 10^{-13}), \\
+\text{Real Near-BPS }\epsilon_+:&\quad \sigma_{\min} = \mathbf{3.565\times 10^{-3}}\quad (O(T_H)\text{ breaking, }7.3\text{ decades larger}).
+\end{align}
+}
+
+\subsection{Non-Circular \texorpdfstring{$32\times 28$ Linearized Local-SUSY Map $S_{\epsilon_-}$}{32x28 Linearized Local-SUSY Map S-eps}}
+Using the 5D charge-conjugation matrix $C_5 = \sigma_1\otimes\sigma_2$ ($C_5\Gamma_a C_5^{-1} = \Gamma_a^T$, $C_5^T = -C_5$) and the exact Killing spinor $\epsilon_-(r,\theta)$, we construct the exact $32\times 28$ Bose--Fermi map $\Phi_{32} = S_{\epsilon_-}(\Psi_{28})$:
+\begin{equation}
+\label{eq:S_eps_32x28}
+h_{ab} = \epsilon_-^T C_5\Gamma_{(a}\psi_{b)}, \qquad
+a^i_b = -\frac{\ii}{2 X_i}\!\left(\epsilon_-^T C_5\psi_b - \sum_{\alpha=1}^2 c_{\alpha i}\,\epsilon_-^T C_5\Gamma_b\chi^{(\alpha)}\right), \qquad
+\delta\phi_\alpha = \frac{1}{2}\,\epsilon_-^T C_5\chi^{(\alpha)}.
+\end{equation}
+On the complexified Wu saddle at $T_H=10^{-3}$, Eq.~\eqref{eq:S_eps_32x28} passes both global 2D intertwining tests across all 32 bosonic components:
+\begin{enumerate}
+  \item \textbf{Global 2D Gauge-to-Gauge Intertwining:} $S_{\epsilon_-}(\mathcal{G}_F^+\eta) = \mathcal{G}_{\mathrm{lift}}(\xi_b, \lambda^i)$ holds with relative error $\mathbf{5.28\times 10^{-9}}$ across all 32 components ($\xi_b = \frac{1}{2}\epsilon_-^T C_5\Gamma_b\eta$, $\lambda^i = -\frac{\ii}{2X_i}\epsilon_-^T C_5\eta$).
+  \item \textbf{Non-Pure-Gauge On-Shell Intertwining:} Constructing a smooth physical on-shell 28-component solution $\Psi_{\mathrm{os}}$ ($\|\mathcal{R}_{28}\Psi_{\mathrm{os}}\|=1.73\times 10^{-7}$, non-pure-gauge fermionic fraction $1.000$) on an $11\times 9$ interior patch ($r\in[0.65,0.90]$, $\theta\in[0.50,0.95]$), its image $\Phi_{\mathrm{os}} = S_{\epsilon_-}(\Psi_{\mathrm{os}})$ carries $71.6\%$ non-pure-gauge bosonic content with all five blocks excited ($\|h\|=0.0008, \|a^1\|=0.0257, \|a^2\|=0.0473, \|a^3\|=0.0224, \|\delta\phi\|=0.0404$) and satisfies $\|\Lphys\Phi_{\mathrm{os}}\|/\|\Phi_{\mathrm{os}}\| = \mathbf{8.50\times 10^{-6}}$ compared to $2.82\times 10^3$ for a same-degree off-shell control---a $\mathbf{3.32\times 10^8\times}$ suppression.
+\end{enumerate}
+
+\subsection{Full 2D 28-Component Holonomy-Shifted Ladder and Gapped Gauginos}
+Solving the full 2D 28-component eigenvalue problem $\mathcal{D}_{28}^+\Psi = \lambda\Psi$ on a $28\times 10$ stretched right-Radau grid across $T_H \in \{3\times 10^{-3}, 10^{-3}, 4\times 10^{-4}\}$ yields the spectrum in Table~\ref{tab:fermion_28} (quoting the standardized unsquared $\Gamma$-trace ratio $\|\Gamma\cdot\psi\|/(\sqrt{5}\|\psi\|)$ throughout).
+
+\begin{table}[htbp]
+\centering
+\caption{Gate \code{P6-03C/D} full 2D 28-component gravitino + 2-gaugino spectrum in sector $s_g=+1, (m_\phi,m_\psi)=(+\frac{1}{2},+\frac{1}{2})$ on the complexified Wu SUSY saddle (holonomy $-2\pi\ii$), plus off-chiral, real near-BPS, and equal-spin CLP controls (Bench~C analytic $6.8771$, $0.065\%$ error).}
+\label{tab:fermion_28}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Sector / Control & $T_H$ & $|\lambda|$ & $|\lambda|/T_H$ & $|n_\tau{+}\tfrac{1}{2}|$ & Unsq.\ $\Gamma$-tr & $\chi_{\mathrm{frac}}$ \\
+\midrule
+$n_\tau = -5/2$ (Complex Wu) & $10^{-3}$ & $0.014687$ & $14.687$ & $2$ & $7.09\times 10^{-6}$ & $9.28\times 10^{-7}$ \\
+$n_\tau = -3/2$ (Complex Wu) & $10^{-3}$ & $0.007343$ & $7.343$ & $1$ & $1.78\times 10^{-6}$ & $1.39\times 10^{-7}$ \\
+$n_\tau = -1/2$ (Superconf.\ $G_{-1/2}$) & $10^{-3}$ & $0.167385$ & $167.4$ (gap) & $0$ & $4.22\times 10^{-2}$ & $0.9940$ \\
+$n_\tau = +1/2$ (Superconf.\ $G_{+1/2}$) & $10^{-3}$ & $0.167208$ & $167.2$ (gap) & $1$ (gap) & $4.23\times 10^{-2}$ & $0.9940$ \\
+$n_\tau = +3/2$ (Complex Wu) & $10^{-3}$ & $0.014682$ & $14.682$ & $2$ & $2.78\times 10^{-6}$ & $1.39\times 10^{-7}$ \\
+$n_\tau = +5/2$ (Complex Wu) & $10^{-3}$ & $0.022025$ & $22.025$ & $3$ & $1.00\times 10^{-5}$ & $9.30\times 10^{-7}$ \\
+\midrule
+$n_\tau = -\tfrac{5}{2},-\tfrac{3}{2},+\tfrac{3}{2},+\tfrac{5}{2}$ & $4\times 10^{-4}$ & --- & $14.68/7.34/14.68/22.02$ & $2,1,2,3$ & $\le 5.14\times 10^{-6}$ & $\le 1.53\times 10^{-7}$ \\
+Off-chiral $n_\tau=+3/2\,(-,-)$ & $10^{-3}$ & $0.12252$ & $122.5$ (gap) & --- & $2.99\times 10^{-2}$ & $0.8765$ \\
+Real Near-BPS $n_\tau=+3/2\,(+,+)$ & $10^{-3}$ & $0.013258$ & $13.258$ & $|1.5{+}1.01\ii|$ & $2.56\times 10^{-6}$ & $1.35\times 10^{-7}$ \\
+Bench~C Eq.-Spin CLP $n_\tau=-3/2$ & $10^{-3}$ & $0.006882$ & $6.8815$ ($0.065\%$) & $1$ & $2.29\times 10^{-6}$ & $2.54\times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Four features stand out sharply: (i) on the holonomy $-2\pi\ii$ saddle, both superconformal modes $n_\tau=\pm\frac{1}{2}$ are strictly gapped ($|\lambda|=0.167$ at $T_H=10^{-3}$, $0.536$ at $T_H=4\times 10^{-4}$), and both gauginos $\chi^{(1,2)}$ remain strictly gapped with $\chi_{\mathrm{frac}} \le 10^{-5}$ on every physical gravitino zero mode; (ii) the physical gravitino ladder follows $|\lambda_{n_\tau}^{\mathrm{RS}}|/T_H = |n_\tau + \frac{1}{2}|\,c_{\mathrm{RS}}$ with $c_{\mathrm{RS}} = 7.342$, exact $1\times : 2\times : 3\times$ ratios, and conjugate $(-5/2 \leftrightarrow +3/2)$ pairing to $3.56\times 10^{-4}$ at $T_H=10^{-3}$ ($1.3\times 10^{-4}$ at $4\times 10^{-4}$); (iii) on the real near-BPS slice, moving $m$ at fixed $(a,b,\delta_i)$ induces a real chemical-potential holonomy shift $\alpha_{\mathrm{hol}} = (\Omega_a+\Omega_b-\sum_i\Phi_i+1)/(2\pi T_H) = +2.01360$, shifting the effective Euclidean frequency to $n_{\mathrm{eff}} = |1.5 + \frac{\ii}{2}\alpha_{\mathrm{hol}}| = 1.80656$ and predicting $1.80656 \times 7.342 = 13.264$ vs.\ the live 2D PDE value $13.258$ ($0.045\%$); and (iv) on equal-spin 3-charge CLP (Benchmark~C, where $L_2(\theta) = 0.203252$ is constant in $\theta$), the 28-component PDE yields $c_{\mathrm{RS}} = 6.8815$ vs.\ the zero-parameter analytic formula $6.8771$ ($\mathbf{0.065\%}$). On strongly oblate Benchmark~A ($b/r_* = 1.90$), the $2.7\%$ difference between $7.342$ and unweighted $\langle L_2^{-1}\rangle_{S^3}$-averaged $7.149$ reflects the $\theta$-dependent horizon profile of the oblate gravitino zero mode.
+
+\section{Zero-Free-Parameter NHEG/BHIT Slopes, \texorpdfstring{$\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$}{U(1)5 -> U(1)R} Theorem, \texorpdfstring{$\mathrm{SU}(1,1|1)$}{SU(1,1|1)} Locking, and Cross-Dimensional Ledger (Gate \texttt{P6-04})}
+\label{sec:nheg}
+
+Using exact \code{ComplexDual} differentiation of Wu's thermodynamics with implicit horizon differentiation $\dd r_+/\dd p = -(\partial_p\Delta_r)/(\partial_{r_+}\Delta_r)$, \code{p6_04_stu5d_nheg_bhit_analytic.py} verifies the full 6-parameter First Law $\dd M = T_H\dd S + \Omega_a\dd J_a + \Omega_b\dd J_b + \sum_{i=1}^3\Phi_i\dd Q_i$ at a generic non-extremal point to $\mathbf{1.04\times 10^{-15}}$ (zero finite-difference truncation error).
+
+\subsection{Zero-Free-Parameter Analytic Slopes and Exact Horizon Measure}
+Extracting the exact fixed-charge entropy slope $(\partial S/\partial T_H)_{J_a,J_b,Q_i}$ gives the BHIT Schwarzian coupling $C_{\mathrm{Sch}} = (\partial S/\partial T_H)_{J,Q}/(4\pi^2)$ and mass gap $M_{\mathrm{gap}} = 1/C_{\mathrm{Sch}}$~\cite{Boruch2022}. Notably, unlike minimal CCLP where fixing $(a,b,q_*)$ holds $Q$ fixed, in Wu's parameterization $J_a, J_b, Q_i \propto m$, so $(\partial S/\partial T_H)_{a,b,\delta_i} = 3.3436$ differs from $(\partial S/\partial T_H)_{J,Q} = 1.5439$ by $2.17\times$ on Benchmark~A; yet because $\delta m = O(T_H^2)$ while $r_+ - r_* = O(T_H)$, the $O(T_H)$ near-horizon throat perturbation is governed strictly by the canonical fixed-charge $C_{\mathrm{Sch}}$ (confirmed to $0.029\%$ by Table~\ref{tab:sl2r_2d}). Computing the exact near-horizon throat profile $L_2(\theta)^2 = g_{rr}\Delta_r / c_2$ with $c_2 = \frac{1}{2}\Delta_r''(r_*)$ reveals that the exact horizon $S^3$ measure $\sqrt{\det g_{S^3}(\theta)}$ remains strictly proportional to $\sin\theta\cos\theta$ to $5.56\times 10^{-15}$ even at unequal spins and three unequal charges, yielding the zero-free-parameter predictions
+\begin{equation}
+\label{eq:analytic_slopes}
+\frac{\lambda_2^{\mathrm{ten}}}{T_H} = \frac{2\,(\partial S/\partial T_H)_{J,Q}}{S_*\,\langle L_2^2\rangle_{S^3}}, \qquad
+c_{\mathrm{RS}} = \frac{(\partial S/\partial T_H)_{J,Q}}{S_*}\,\langle L_2^{-1}\rangle_{S^3},
+\end{equation}
+which match our 2D PDEs to $0.029\%$--$0.227\%$ across all three benchmarks (Table~\ref{tab:sl2r_2d}) and $0.065\%$ for the 28-component gravitino on equal-spin CLP.
+
+\subsection{Exact \texorpdfstring{$5\times 5$}{5x5} Susceptibility Reduction \texorpdfstring{$\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$}{U(1)5 -> U(1)R} and \texorpdfstring{$\mathrm{SU}(1,1|1)$}{SU(1,1|1)} Locking}
+Evaluating the exact zero-FD $5\times 5$ grand-canonical susceptibility matrix
+\begin{equation}
+\label{eq:chi5}
+\chi_{IJ} = \left.\frac{\partial(J_a, J_b, Q_1, Q_2, Q_3)}{\partial(\Omega_a, \Omega_b, \Phi_1, \Phi_2, \Phi_3)}\right|_{T_H}
+\end{equation}
+on Benchmark~A across $T_H \in \{10^{-3}, 3\times 10^{-4}, 10^{-4}, 10^{-5}\}$ (symmetry error $3.1\times 10^{-13}$ to $1.2\times 10^{-10}$, Figure~\ref{fig:p6}(d)) proves analytically why four of the five commuting $\mathrm{U}(1)$ symmetries decouple at extremality:
+\begin{itemize}
+  \item Four eigenvalues diverge strictly as $O(1/T_H)$ along the 4-dimensional 1/16-BPS surface (where $\Omega_a=\Omega_b=\Phi_1=\Phi_2=\Phi_3=1$ is frozen): $T_H\,\chi_{\mathrm{div}} \to (-0.35429, +0.11242, +0.13694, +0.18323)$, including one negative Cveti\v{c}--Gubser flavor branch.
+  \item \textbf{Exactly one eigenvalue remains strictly finite $O(1)$:} $\chi_{U(1)_R} \to \mathbf{+0.188464}$, with eigenvector $\mathbf{v}_R = (-0.5566, -0.5087, +0.4291, +0.3793, +0.3216)^T$ aligned with the supersymmetric holonomy normal $\mathbf{n}_{\mathrm{hol}} = (1, 1, -1, -1, -1)^T$.
+  \item Defining the exact holonomy-normal $R$-charge compressibility $K_R^{\mathrm{hol}} := (\mathbf{n}_{\mathrm{hol}}^T \chi_{5\times 5}^{-1} \mathbf{n}_{\mathrm{hol}})^{-1}$, we verify the exact $\mathrm{SU}(1,1|1)$ super-Schwarzian locking identity
+  \begin{equation}
+  \label{eq:su111_lock}
+  \frac{K_R^{\mathrm{hol}}}{C_{\mathrm{Sch}}} \xrightarrow{T_H\to 0} 1 \qquad
+  \bigl(\text{measured at } T_H=10^{-4}:\; \mathbf{0.99970}\text{ [A]},\; \mathbf{0.99976}\text{ [B]},\; \mathbf{0.99977}\text{ [C]}\bigr).
+  \end{equation}
+\end{itemize}
+On the complexified Wu saddle at $T_H=10^{-3}$, uninverted Maxwell integrability $\mathrm{d}P^T\mathrm{d}C = \mathrm{d}C^T\mathrm{d}P$ holds to $6.79\times 10^{-13}$ while $\operatorname{cond}(\mathrm{d}P) = 2.56\times 10^{13}$ reflects the exact linear holonomy constraint on the complex SUSY locus.
+
+\begin{table}[htbp]
+\centering
+\caption{Cross-dimensional one-loop quantum gravity ledger unifying Papers~IV, V, and VI across 4D KN--$\AdS_4$, 5D minimal CCLP, and 5D 3-charge unequal-spin STU black holes.}
+\label{tab:ledger}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Property & 4D KN--$\AdS_4$ (Paper~V) & 5D Min.\ CCLP (Paper~IV) & 5D 3-Charge STU (Paper~VI) \\
+\midrule
+Field content ($N_B + N_F$) & $14_B + 16_F$ & $20_B + 20_F$ & $32_B + 28_F$ ($+2\phi,+2\chi$) \\
+Covariant $R_\xi$ parameters & $2$ ($\xi_g, \xi_A$) & $2$ ($\xi_g, \xi_A$) & $4$ ($\xi_g, \xi_{A_1}, \xi_{A_2}, \xi_{A_3}$) \\
+Commuting $\mathrm{U}(1)$ reduction & $\mathrm{U}(1)^2 \to \mathrm{U}(1)_R$ (1+1) & $\mathrm{U}(1)^3 \to \mathrm{U}(1)_R$ (1+2) & $\mathrm{U}(1)^5 \to \mathrm{U}(1)_R$ (1+4) \\
+Static equal-$q$ norm-flip ratio & $-1/(1 + 6 g^2 R^2)$ & $-1/(2 + 6 g^2 R^2)$ & $-1/(2 + 6 g^2 R^2)$ ($3\times 3$ SM) \\
+$\mathcal{PT}$-EP in covariant $\Ocov$ & \textbf{Genuine} (Kerr, KN--$\AdS_4$) & Falsified ($\Odec$ artifact) & Falsified (BF-box artifact) \\
+Dynamical dilatons / gauginos & None & None & FKS / gapped ($\chi{<}10^{-5}$) \\
+1D vs.\ 2D zero-shared-code & $4.5\times 10^{-12}$ & $1.98\times 10^{-10}$ & $4.81\times 10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility and Conclusions}
+\label{sec:conclusions}
+
+Table~\ref{tab:ledger} brings together our complete cross-dimensional ledger across 4D KN--$\AdS_4$~\cite{Rosero2026e}, 5D minimal CCLP~\cite{Rosero2026d}, and 5D 3-charge unequal-spin STU black holes. Every equation, table entry, and figure curve in this work is archived in \code{data/gate_p6_00..04*.json} and verified end-to-end by \texttt{bash reproduce\_all.sh {-}{-}verify-fast} (which executes all five live gates with \code{--no-write}, enforces all cross-gate assertions, and checks \code{MANIFEST_SHA256.txt} without mutating the repository). Taken together, these results demonstrate that the full 32-bosonic + 28-fermionic one-loop operator of 3-charge unequal-spin 5D STU gauged supergravity reduces cleanly in the near-BPS limit to the universal $\mathcal{N}=2$ $\mathrm{SU}(1,1|1)$ super-Schwarzian sector---with both BF-bound dilatons dynamically lifted by the FKS attractor mechanism, both gauginos strictly gapped, four of five $\mathrm{U}(1)$ susceptibilities decoupling as $O(1/T_H)$, the surviving $\mathrm{U}(1)_R$ compressibility locked exactly to $C_{\mathrm{Sch}}$, and zero spurious sub-continuum $\PT$-breaking exceptional points in covariant DeWitt gauge.
+
+\FloatBarrier
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

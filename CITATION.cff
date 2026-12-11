@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Full-Spacetime 2D (r, theta) One-Loop Quantum Gravity on 3-Charge Unequal-Spin 5D N=2 U(1)^3 STU Gauged Supergravity AdS5 Black Holes: 32-Component Covariant DeWitt 4-Parameter R_xi Gauge Invariance, 3x3 Sherman-Morrison Norm-Flip Theorem, FKS Attractor Gapping, 28-Component Complex SUSY Gravitino+2-Gaugino Pairing, and Exact U(1)^5 -> U(1)_R Locking"
+message: "If you use this software, datasets, or manuscript, please cite this artifact."
+type: software
+authors:
+  - family-names: Rosero
+    given-names: Edwin
+repository-code: "https://github.com/walkthroughwonder/ads5-stu-3charge-1loop-qg"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-11"
+keywords:
+  - quantum gravity
+  - AdS5 black holes
+  - 5D STU gauged supergravity
+  - 1/16-BPS black holes
+  - DeWitt supermetric
+  - R_xi gauge invariance
+  - attractor mechanism
+  - Rarita-Schwinger
+  - gauginos
+  - Super-Schwarzian
+  - spectral methods
