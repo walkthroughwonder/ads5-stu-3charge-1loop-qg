@@ -205,9 +205,9 @@ def run_gate_p6_02(write_json: bool = True, fast: bool = False):
     print(f"      n=2 4-parameter R_xi relative spread across 6.25x sweep = {spread_n2:.2e}")
     assert spread_n2 < (5e-3 if fast else 1e-3)
 
-    # Also 3-corner 4-parameter R_xi audit on n_tau = 1 (FKS dilaton-vector pair & throat mode)
+    # Also full 5-corner 4-parameter R_xi audit on n_tau = 1 (FKS dilaton-vector pair & throat mode)
     rxi_n1 = []
-    corners_n1 = [corners[0], corners[-2], corners[-1]] if not fast else [corners[0], corners[1]]
+    corners_n1 = corners if not fast else [corners[0], corners[1]]
     Ny_n1, Nth_n1 = (28, 8) if fast else (34, 10)
     for cname, xg, xA in corners_n1:
         res = solve_stu32_sector(bhA1, n_tau=1, Ny=Ny_n1, Nth=Nth_n1, r0=0.03, xi_g=xg, xi_A=xA, n_eigs=14, sigma=0.0, solve_ghost=False)
@@ -228,9 +228,9 @@ def run_gate_p6_02(write_json: bool = True, fast: bool = False):
         )
     dil_vals = [complex(*r["fks_dilaton_pair_plus"]["lam"]) for r in rxi_n1]
     thr_vals = [r["throat_mode"]["lam"][0] for r in rxi_n1]
-    spread_n1_dil = max(abs(z - dil_vals[0]) for z in dil_vals) / abs(dil_vals[0])
+    spread_n1_dil = max(abs(z1 - z2) for z1 in dil_vals for z2 in dil_vals) / abs(dil_vals[0])
     spread_n1_thr = (max(thr_vals) - min(thr_vals)) / abs(np.mean(thr_vals))
-    print(f"      n=1 4-param R_xi spreads: FKS dilaton-vector pair = {spread_n1_dil:.2e} | throat mode = {spread_n1_thr:.2e}")
+    print(f"      n=1 5-corner 4-param R_xi spreads: FKS dilaton-vector pair = {spread_n1_dil:.2e} | throat mode = {spread_n1_thr:.2e}")
     assert spread_n1_dil < 5e-3 and spread_n1_thr < (3e-2 if fast else 2e-2)
 
     # ------------------------------------------------------------------
@@ -267,18 +267,31 @@ def run_gate_p6_02(write_json: bool = True, fast: bool = False):
     print(f"      T=0.012 (32x10, r0=0.12): max|Im(lam)|={max_im_hi:.5f} | modes={[(round(m['lam'][0],4), round(m['lam'][1],4), round(m['h_frac'],2), round(m['phi_frac'],2)) for m in phys_hi[:5]]}")
     assert max_im_lo > 5e-3 and max_im_hi < 1e-4
 
-    # Check high-lambda window below AdS5 Maxwell continuum edge (Re(lam) < 1.0) at T = 0.012, 0.016, 0.020!
+    # Scan the TRUE sub-continuum window where the n_tau=3 SL(2,R) tensor branch (~104.8 T_H) sits just below AdS5 Maxwell continuum edge lambda_cont=1!
     ptep_high_scan = []
-    T_ptep = [0.012, 0.016] if fast else [0.012, 0.016, 0.020]
+    T_ptep = [0.0075, 0.0085] if fast else [0.0075, 0.0085, 0.0092]
     for T_p in T_ptep:
         nb_p = find_real_near_bps_stu(T_p, bpsA)
         bh_p = STU5DGeometry(nb_p["m"], nb_p["a"], nb_p["b"], nb_p["d1"], nb_p["d2"], nb_p["d3"], nb_p["rp"], signature="euclidean")
-        res_p = solve_stu32_sector(bh_p, n_tau=3, Ny=28, Nth=8, r0=0.10, n_eigs=10, sigma=0.70, gauge_mode="cov", solve_ghost=False)
+        res_p = solve_stu32_sector(bh_p, n_tau=3, Ny=28, Nth=8, r0=0.06, n_eigs=10, sigma=104.0 * T_p, gauge_mode="cov", solve_ghost=False)
         sub_cont = [_pack_mode(m, T_p) for m in res_p["modes"] if m["B_res"] < 0.05 and m["lam"].real < 0.99]
+        ten_modes = [m for m in sub_cont if m["h_frac"] > 0.90]
+        assert len(ten_modes) >= 1, f"Missing n_tau=3 sub-continuum tensor branch at T_H={T_p}"
+        ten_m = ten_modes[0]
         max_im_sub = max((abs(m["lam"][1]) for m in sub_cont), default=0.0)
-        ptep_high_scan.append({"T_H": T_p, "n_sub_continuum_modes": len(sub_cont), "max_imag_below_1": max_im_sub, "modes_below_1": sub_cont[:4]})
-        print(f"      T={T_p:.3f} sigma=0.70 (Re<0.99 below vector continuum): n={len(sub_cont)}, max|Im|={max_im_sub:.2e} (100% REAL!)")
-        assert max_im_sub < 1e-4
+        ptep_high_scan.append({
+            "T_H": T_p,
+            "n_sub_continuum_modes": len(sub_cont),
+            "tensor_mode": ten_m,
+            "max_imag_below_1": max_im_sub,
+            "modes_below_1": sub_cont[:4],
+        })
+        print(
+            f"      T={T_p:.4f} (n=3 sub-continuum tensor branch < 1): "
+            f"ten={ten_m['lam'][0]:+.5f} (h={ten_m['h_frac']:.4f}, B={ten_m['B_res']:.1e}), "
+            f"n={len(sub_cont)}, max|Im|={max_im_sub:.2e} (100% REAL!)"
+        )
+        assert max_im_sub < 1e-4 and abs(ten_m["lam"][1]) < 1e-6
 
     summary = {
         "gate": "P6-02",

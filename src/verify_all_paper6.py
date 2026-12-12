@@ -74,11 +74,14 @@ def verify_archived_datasets():
     assert abs(d2["sl2r_n2_benchB_T1e3"]["lam_re_over_T"] - anaB) / anaB < 5e-3
     assert abs(d2["sl2r_n2_benchC_T3e4"]["lam_re_over_T"] - anaC) / anaC < 1e-3
     assert d2["rxi_4param_n2_sweep"]["rel_spread"] < 1e-3
+    assert len(d2["rxi_4param_n1_sweep"]["corners"]) == 5
     assert d2["rxi_4param_n1_sweep"]["fks_dilaton_rel_spread"] < 5e-3
     assert d2["complex_susy_n1_T1e3"]["min_dilaton_real_part"] > 0.05
     assert d2["pt_ep_n3_falsification"]["bf_box_crossing_r0_006"]["max_imag"] > 5e-3
     assert d2["pt_ep_n3_falsification"]["bf_box_resolved_r0_012"]["max_imag"] < 1e-4
-    print("  [PASS] Gate P6-02 <-> P6-04: 2D 32-comp SL(2,R) slopes (<0.1%), 4-param R_xi, & n_tau=3 PT-EP falsification.")
+    sub_scan = d2["pt_ep_n3_falsification"]["sub_continuum_high_lambda_scan"]
+    assert len(sub_scan) == 3 and all(r["tensor_mode"]["h_frac"] > 0.90 and r["max_imag_below_1"] < 1e-4 for r in sub_scan)
+    print("  [PASS] Gate P6-02 <-> P6-04: 2D 32-comp SL(2,R) slopes (<0.1%), 5-corner R_xi, & n_tau=3 PT-EP falsification.")
 
     # 4. P6-03 <-> P6-04 Cross-Assertions
     for sg in ("sg_+1", "sg_-1"):
@@ -90,6 +93,9 @@ def verify_archived_datasets():
     assert sm["gauge_to_gauge_32comp_err"] < 1e-8 and sm["suppression_ratio"] > 1e8 and sm["non_gauge_bos_frac"] > 0.5
     hp = d3["holonomy_pairing_T1e3"]
     assert hp["conjugate_pair_m25_p15_rel_diff"] < 1e-3
+    assert d3["bulk_c_scale_stability_T1e3"]["re_rel_spread"] < 0.02
+    assert d3["holonomy_shifted_28comp_ladder"]["T_1e-03"]["sectors"]["n_-0.5"]["abs_lam"] > 0.50
+    assert d3["off_chiral_control_T1e3"]["abs_lam"] > 0.20
     ana_rs_C = d4["benchmarks"]["C_equal_spin_clp"]["pred_rs_unit_exact"]
     pde_rs_C = d3["equal_spin_clp_benchC_m15_T1e3"]["abs_lam_over_T"]
     assert abs(pde_rs_C - ana_rs_C) / ana_rs_C < 1e-3

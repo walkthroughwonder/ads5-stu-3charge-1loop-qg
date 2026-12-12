@@ -8,22 +8,23 @@ on 3-Charge Unequal-Spin 5D N=2 U(1)^3 STU Black Holes (Wu 2011).
 
 Sub-Gates:
   P6-03A: Exact 28-comp local-SUSY operator identities on curved 3-charge Wu:
-            R_28(G_F eps) == 0  and  D_28(G_F eps) == G_F(D_{1/2} eps) (< 1e-12),
-          plus Global 2D Killing spinors eps_+(+1/2,+1/2,+1/2) & eps_-(-1/2,-1/2,-1/2)
+            R_28(G_F eps) == 0  and  D_28(G_F eps) == G_F(D_{1/2} eps) (< 1e-11),
+          plus Global 2D Killing spinors eps_+(-1/2,+1/2,+1/2) & eps_-(+1/2,-1/2,-1/2)
           satisfying BOTH Dhat_a eps_+/- == 0 AND BOTH algebraic gaugino BPS
-          equations A^(1,2)_+/- eps_+/- == 0 to < 1e-10 on the complexified
+          equations A^(1,2)_+/- eps_+/- == 0 to < 1e-9 on the complexified
           finite-T_H Wu saddle (contrasted with O(T_H) failure on the real slice!).
   P6-03B: Non-circular 32x28 linearized local-SUSY Bose-Fermi map S_{eps_-}:
             (psi_{+,a}, chi_+^(1), chi_+^(2)) -> (h_{ab}, a^1_c, a^2_c, a^3_c, dphi_1, dphi_2),
           verifying BOTH exact global 2D gauge-to-gauge intertwining AND
           non-pure-gauge on-shell intertwining L_phys(S_{eps_-}(Psi_on_shell)) == 0!
   P6-03C/D: Full 2D 28-component coupled gravitino + 2-gaugino eigensolve on the
-          exact complexified finite-T_H 3-charge unequal-spin Wu saddle across
-          n_tau in {-3/2, -1/2, +1/2, +3/2, +5/2} and T_H = 3e-3, 1e-3 (, 4e-4):
-            - Proves BOTH gauginos stay strictly O(1) gapped (zero fermionic ln T_H),
+          exact complexified finite-T_H 3-charge unequal-spin Wu saddle (holonomy -2 pi i)
+          across n_tau in {-5/2, -3/2, -1/2, +1/2, +3/2, +5/2} and T_H = 3e-3, 1e-3 (, 4e-4):
+            - Proves BOTH gauginos and G_{+/-1/2} stay strictly O(1) gapped on a
+              bulk-resolved radial grid (zero fermionic ln T_H),
             - Proves exact holonomy-shifted 1/16-BPS gravitino ladder
-              |lam_{n_tau}| / T_H = |n_tau - 1/2| * c_RS (n=+1/2,-1/2 gapped;
-              n=+3/2 at 1*c_RS; conjugate pair n=+5/2 <-> -3/2 at 2*c_RS),
+              |lam_{n_tau}| / T_H = |n_tau + 1/2| * c_RS (n=-1/2,+1/2 gapped;
+              n=-3/2 at 1*c_RS; conjugate pair n=-5/2 <-> +3/2 at 2*c_RS; n=+5/2 at 3*c_RS),
             - Uses standardized UNSQUARED Gamma-trace norm ||Gamma . psi|| / (sqrt(5) ||psi||).
 """
 from __future__ import annotations
@@ -785,45 +786,77 @@ def run_gate_p6_03(write_json: bool = True, fast: bool = False):
     for T_tgt in T_scan:
         cs_t = find_complex_susy_saddle_stu(T_tgt, bps, sign_imag=+1.0)
         bh_t_cs = STU5DGeometry(cs_t["m"], cs_t["a"], cs_t["b"], cs_t["d1"], cs_t["d2"], cs_t["d3"], cs_t["rp"], signature="euclidean")
-        c_sc = 0.02 if T_tgt >= 1e-3 else 0.008
+        c_sc_throat = 0.02 if T_tgt >= 1e-3 else 0.008
+        c_sc_bulk = 1.0
         row_t = {"T_H": T_tgt, "holonomy_over_2pii": [float(cs_t["holonomy_over_2pii"].real), float(cs_t["holonomy_over_2pii"].imag)], "sectors": {}}
-        print(f"      --- Complex SUSY Wu Saddle @ T_H = {T_tgt:.1e} (Nr={Nr_e}, Nth={Nth_e}) ---")
+        print(f"      --- Complex SUSY Wu Saddle @ T_H = {T_tgt:.1e} (Nr={Nr_e}, Nth={Nth_e}; c_throat={c_sc_throat}, c_bulk={c_sc_bulk}) ---")
         for nt in (-2.5, -1.5, -0.5, +0.5, +1.5, +2.5):
+            is_bulk_gap = abs(nt) < 0.6
+            c_sc = c_sc_bulk if is_bulk_gap else c_sc_throat
             r_sec = solve_28comp_fermion_sector(bh_t_cs, n_tau=nt, m_phi=+0.5, m_psi=+0.5, s_g=+1, Nr=Nr_e, Nth=Nth_e, c_scale=c_sc, r_max=10.0, n_eigs=10)
-            # Filter physical Gamma-traceless modes (unsquared gtr < 0.05) and also track lowest gaugino-dominated mode!
-            phys = [m for m in r_sec["modes"] if m["gtr_unsquared"] < 0.05 and m["ghost_dist"] > 1e-3]
+            # Filter physical modes: Gamma-traceless gravitinos (gtr < 0.05) or bulk-resolved gaugino-dominated modes (chi > 0.5), well separated from D_12 ghosts
+            if is_bulk_gap:
+                phys = [m for m in r_sec["modes"] if m["ghost_dist"] > 1e-3 and (m["gtr_unsquared"] < 0.05 or m["chi_frac"] > 0.5)]
+            else:
+                phys = [m for m in r_sec["modes"] if m["gtr_unsquared"] < 0.05 and m["ghost_dist"] > 1e-3]
             if not phys:
                 phys = r_sec["modes"][:2]
             m0 = phys[0]
-            gaug_modes = [m for m in r_sec["modes"] if m["chi_frac"] > 0.3]
-            min_gaug = min((m["abs_lam"] for m in gaug_modes), default=None)
             row_t["sectors"][f"n_{nt:+.1f}"] = {
+                "c_scale": c_sc,
                 "lam": [float(m0["lam"].real), float(m0["lam"].imag)],
                 "abs_lam": m0["abs_lam"],
                 "abs_lam_over_T": float(m0["abs_lam"] / T_tgt),
                 "gtr_unsquared": m0["gtr_unsquared"],
                 "chi_frac": m0["chi_frac"],
-                "min_gaugino_abs_lam": min_gaug,
+                "ghost_dist": m0["ghost_dist"],
             }
             print(
-                f"        n={nt:+4.1f} (+,+): |lam|={m0['abs_lam']:.6f} | |lam|/T={m0['abs_lam']/T_tgt:8.3f} "
-                f"| gtr={m0['gtr_unsquared']:.2e} | chi_frac={m0['chi_frac']:.4f} | min_gaug={min_gaug}"
+                f"        n={nt:+4.1f} (+,+) [c={c_sc:4.2f}]: |lam|={m0['abs_lam']:.6f} (Re={m0['lam'].real:+.4f}) "
+                f"| |lam|/T={m0['abs_lam']/T_tgt:8.3f} | gtr={m0['gtr_unsquared']:.2e} | chi_frac={m0['chi_frac']:.4f}"
             )
         ladder_results[f"T_{T_tgt:.0e}"] = row_t
 
-    # Also test off-chiral (-1/2, -1/2) control and Real Near-BPS slice @ T_H = 1e-3!
-    # Note: on (-1/2, -1/2) with s_g=+1 (opposite chirality to Killing spinor!), filter physical modes (gtr < 0.05, ghost_dist > 1e-3)!
-    r_offch = solve_28comp_fermion_sector(bh_cs, n_tau=+1.5, m_phi=-0.5, m_psi=-0.5, s_g=+1, Nr=Nr_e, Nth=Nth_e, c_scale=0.02, r_max=10.0, n_eigs=10)
+    # Bulk-resolved c_scale stability audit on G_{-1/2} / gaugino gap @ T_H = 1e-3 (c_scale = 0.5, 1.0, 2.0):
+    bulk_c_stability = []
+    cs_stab_list = [0.5, 1.0] if fast else [0.5, 1.0, 2.0]
+    for c_st in cs_stab_list:
+        if abs(c_st - 1.0) < 1e-12:
+            s_ref = ladder_results["T_1e-03"]["sectors"]["n_-0.5"]
+            bulk_c_stability.append({
+                "c_scale": 1.0, "lam": s_ref["lam"], "abs_lam": s_ref["abs_lam"],
+                "re_lam": s_ref["lam"][0], "chi_frac": s_ref["chi_frac"], "ghost_dist": s_ref["ghost_dist"],
+            })
+        else:
+            r_st = solve_28comp_fermion_sector(bh_cs, n_tau=-0.5, m_phi=+0.5, m_psi=+0.5, s_g=+1, Nr=Nr_e, Nth=Nth_e, c_scale=c_st, r_max=10.0, n_eigs=10)
+            p_st = [m for m in r_st["modes"] if m["ghost_dist"] > 1e-3 and (m["gtr_unsquared"] < 0.05 or m["chi_frac"] > 0.5)]
+            m_st = p_st[0] if p_st else r_st["modes"][0]
+            bulk_c_stability.append({
+                "c_scale": c_st, "lam": [float(m_st["lam"].real), float(m_st["lam"].imag)],
+                "abs_lam": m_st["abs_lam"], "re_lam": float(m_st["lam"].real),
+                "chi_frac": m_st["chi_frac"], "ghost_dist": m_st["ghost_dist"],
+            })
+    re_vals_st = [x["re_lam"] for x in bulk_c_stability]
+    re_spread_st = (max(re_vals_st) - min(re_vals_st)) / max(1e-12, abs(np.mean(re_vals_st)))
+    print(
+        f"      Bulk c_scale stability (n=-1/2 @ T=1e-3): "
+        + ", ".join(f"c={x['c_scale']:.1f}->Re={x['re_lam']:+.4f} (|lam|={x['abs_lam']:.4f})" for x in bulk_c_stability)
+        + f" | Re spread={re_spread_st:.2e}"
+    )
+    assert re_spread_st < 0.02
+
+    # Also test bulk-resolved off-chiral (-1/2, -1/2) control (c_scale=1.0) and throat-resolved Real Near-BPS slice @ T_H = 1e-3!
+    r_offch = solve_28comp_fermion_sector(bh_cs, n_tau=+1.5, m_phi=-0.5, m_psi=-0.5, s_g=+1, Nr=Nr_e, Nth=Nth_e, c_scale=1.0, r_max=10.0, n_eigs=10)
     p_off = [m for m in r_offch["modes"] if m["gtr_unsquared"] < 0.05 and m["ghost_dist"] > 1e-3]
     m_off = p_off[0] if p_off else r_offch["modes"][0]
     r_real_p15 = solve_28comp_fermion_sector(bh_nb, n_tau=+1.5, m_phi=+0.5, m_psi=+0.5, s_g=+1, Nr=Nr_e, Nth=Nth_e, c_scale=0.02, r_max=10.0, n_eigs=10)
     p_real = [m for m in r_real_p15["modes"] if m["gtr_unsquared"] < 0.05 and m["ghost_dist"] > 1e-3]
     m_real = p_real[0] if p_real else r_real_p15["modes"][0]
-    print(f"      Off-chiral control n=+1.5 (-,-) @ T=1e-3: |lam|={m_off['abs_lam']:.5f} (gtr={m_off['gtr_unsquared']:.2e}, chi={m_off['chi_frac']:.4f}; strictly O(1) gapped!)")
-    print(f"      Real Near-BPS n=+1.5 (+,+) @ T=1e-3:      |lam|={m_real['abs_lam']:.6f} (|lam|/T={m_real['abs_lam']/1e-3:.3f}, gtr={m_real['gtr_unsquared']:.2e}, chi={m_real['chi_frac']:.4f})")
+    print(f"      Off-chiral control n=+1.5 (-,-) [c=1.0] @ T=1e-3: |lam|={m_off['abs_lam']:.5f} (gtr={m_off['gtr_unsquared']:.2e}, chi={m_off['chi_frac']:.4f}; strictly O(1) gapped!)")
+    print(f"      Real Near-BPS n=+1.5 (+,+) [c=0.02] @ T=1e-3:     |lam|={m_real['abs_lam']:.6f} (|lam|/T={m_real['abs_lam']/1e-3:.3f}, gtr={m_real['gtr_unsquared']:.2e}, chi={m_real['chi_frac']:.4f})")
 
     # Check exact holonomy pairing @ T = 1e-3 (on holonomy = -2 pi i, shifted frequency is |n_tau + 1/2|!):
-    #   n = -1/2 and +1/2 are BOTH gapped superconformal generators G_{-1/2}, G_{+1/2} (|lam| > 0.10, chi_frac > 0.99);
+    #   n = -1/2 and +1/2 are BOTH gapped superconformal generators G_{-1/2}, G_{+1/2} (bulk-resolved |lam| ~ 0.84, chi_frac > 0.99);
     #   n = -3/2 -> 1 * c_RS;  n = -5/2 <-> n = +3/2 -> 2 * c_RS (exact conjugate pair!);  n = +5/2 -> 3 * c_RS!
     s1e3 = ladder_results["T_1e-03"]["sectors"]
     c_rs_m15 = s1e3["n_-1.5"]["abs_lam_over_T"] / 1.0
@@ -836,9 +869,9 @@ def run_gate_p6_03(write_json: bool = True, fast: bool = False):
         f"c_RS(-3/2)={c_rs_m15:.4f}, c_RS(-5/2)={c_rs_m25:.4f}, c_RS(+3/2)={c_rs_p15:.4f}, c_RS(+5/2)={c_rs_p25:.4f} | "
         f"(-5/2 <-> +3/2) diff={pair_diff:.2e}"
     )
-    assert s1e3["n_-0.5"]["abs_lam"] > 0.10 and s1e3["n_+0.5"]["abs_lam"] > 0.10
+    assert s1e3["n_-0.5"]["abs_lam"] > 0.50 and s1e3["n_+0.5"]["abs_lam"] > 0.50
     assert s1e3["n_-1.5"]["chi_frac"] < 1e-4 and s1e3["n_+1.5"]["chi_frac"] < 1e-4
-    assert pair_diff < 1e-3 and m_off["abs_lam"] > 0.10
+    assert pair_diff < 1e-3 and m_off["abs_lam"] > 0.20
 
     # Benchmark C Equal-Spin 3-Charge CLP (a = b = 0.28, constant L_2) cross-check against zero-parameter analytic c_RS!
     bpsC = find_bps_stu_benchmark(a=0.28, b=0.28, d1=0.50, d2=0.65, g=1.0)
@@ -869,10 +902,11 @@ def run_gate_p6_03(write_json: bool = True, fast: bool = False):
             "excited_bosonic_norms": phi_os_norms,
         },
         "holonomy_shifted_28comp_ladder": ladder_results,
-        "off_chiral_control_T1e3": {"abs_lam": m_off["abs_lam"], "gtr_unsquared": m_off["gtr_unsquared"], "chi_frac": m_off["chi_frac"]},
-        "real_near_bps_p15_T1e3": {"abs_lam": m_real["abs_lam"], "abs_lam_over_T": m_real["abs_lam"] / 1e-3, "gtr_unsquared": m_real["gtr_unsquared"], "chi_frac": m_real["chi_frac"]},
+        "bulk_c_scale_stability_T1e3": {"runs": bulk_c_stability, "re_rel_spread": re_spread_st},
+        "off_chiral_control_T1e3": {"c_scale": 1.0, "lam": [float(m_off["lam"].real), float(m_off["lam"].imag)], "abs_lam": m_off["abs_lam"], "gtr_unsquared": m_off["gtr_unsquared"], "chi_frac": m_off["chi_frac"]},
+        "real_near_bps_p15_T1e3": {"c_scale": 0.02, "abs_lam": m_real["abs_lam"], "abs_lam_over_T": m_real["abs_lam"] / 1e-3, "gtr_unsquared": m_real["gtr_unsquared"], "chi_frac": m_real["chi_frac"]},
         "equal_spin_clp_benchC_m15_T1e3": {
-            "abs_lam": m_clp["abs_lam"], "abs_lam_over_T": m_clp["abs_lam"] / 1e-3,
+            "c_scale": 0.015, "abs_lam": m_clp["abs_lam"], "abs_lam_over_T": m_clp["abs_lam"] / 1e-3,
             "gtr_unsquared": m_clp["gtr_unsquared"], "chi_frac": m_clp["chi_frac"],
         },
         "holonomy_pairing_T1e3": {

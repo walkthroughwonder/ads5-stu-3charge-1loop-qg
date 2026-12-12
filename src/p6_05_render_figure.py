@@ -124,18 +124,21 @@ def render_figure():
     anaB = d4["benchmarks"]["B_large_horizon"]["pred_ten2_exact"]
     anaC = d4["benchmarks"]["C_equal_spin_clp"]["pred_ten2_exact"]
 
+    errA_pct = 100.0 * abs(real_A[-1]["lam_re_over_T"] - anaA) / anaA
+    errB_pct = 100.0 * abs(pB["lam_re_over_T"] - anaB) / anaB
+    errC_pct = 100.0 * abs(pC["lam_re_over_T"] - anaC) / anaC
     ax.plot([r["T_H"] * 1e3 for r in real_A], [r["lam_re_over_T"] for r in real_A], "o-", color="#1b4f72", lw=1.9, ms=5.8, label=r"Bench A Real Near-BPS ($a{=}0.20, b{=}0.35$)")
     ax.plot([r["T_H"] * 1e3 for r in cpx_A], [r["lam_re_over_T"] for r in cpx_A], "s--", color="#c0392b", lw=1.4, ms=5.2, mfc="none", mew=1.5, label=r"Bench A Complex SUSY Saddle")
     ax.axhline(anaA, color="#1b4f72", ls=":", lw=1.2)
-    ax.text(0.16, anaA + 0.35, rf"Analytic A: ${anaA:.4f}$ ($0.029\%$)", fontsize=7.6, color="#1b4f72")
+    ax.text(0.16, anaA + 0.35, rf"Analytic A: ${anaA:.4f}$ (${errA_pct:.3f}\%$)", fontsize=7.6, color="#1b4f72")
 
     ax.plot([pC["T_H"] * 1e3], [pC["lam_re_over_T"]], "D", color="#117a65", ms=6.0, label=r"Bench C Eq.-Spin CLP ($a{=}b{=}0.28$)")
     ax.axhline(anaC, color="#117a65", ls=":", lw=1.2)
-    ax.text(0.16, anaC - 1.15, rf"Analytic C: ${anaC:.4f}$ ($0.048\%$)", fontsize=7.6, color="#117a65")
+    ax.text(0.16, anaC - 1.15, rf"Analytic C: ${anaC:.4f}$ (${errC_pct:.3f}\%$)", fontsize=7.6, color="#117a65")
 
     ax.plot([pB["T_H"] * 1e3], [pB["lam_re_over_T"]], "^", color="#7d3c98", ms=6.2, label=r"Bench B Large Hor. ($a{=}0.25, b{=}0.40$)")
     ax.axhline(anaB, color="#7d3c98", ls=":", lw=1.2)
-    ax.text(0.16, anaB + 0.35, rf"Analytic B: ${anaB:.4f}$ ($0.227\%$)", fontsize=7.6, color="#7d3c98")
+    ax.text(0.16, anaB + 0.35, rf"Analytic B: ${anaB:.4f}$ (${errB_pct:.3f}\%$)", fontsize=7.6, color="#7d3c98")
 
     ax.set_xlim(0.0, 3.35)
     ax.set_ylim(59.2, 72.2)
@@ -185,9 +188,17 @@ def render_figure():
             ys_b = [sec[f"n_{nt:+.1f}"]["abs_lam_over_T"] for nt in branch]
             ax.plot(branch, ys_b, sty, color=col, lw=1.4, ms=ms_v, mfc=mfc_v, mew=1.3, label=(lbl if bi == 0 else None))
 
-    # Mark gapped superconformal modes n = -1/2, +1/2 cleanly as shaded band!
+    # Mark gapped superconformal modes n = -1/2, +1/2 cleanly as shaded band (100% JSON-driven!)
+    gap_vals = []
+    gap_chis = []
+    for tk_g in d3["holonomy_shifted_28comp_ladder"].values():
+        for nk_g in ("n_-0.5", "n_+0.5"):
+            gap_vals.append(tk_g["sectors"][nk_g]["abs_lam"])
+            gap_chis.append(tk_g["sectors"][nk_g]["chi_frac"])
+    gap_lo = math.floor(min(gap_vals) * 100.0) / 100.0
+    chi_lo = math.floor(min(gap_chis) * 100.0) / 100.0
     ax.axvspan(-0.82, 0.82, color="#f5b7b1", alpha=0.28)
-    ax.text(0.0, 21.8, "Gapped $G_{\\pm 1/2}$\n& 2 Gauginos\n($|\\lambda|\\!>\\!0.14$,\n$\\chi_{\\mathrm{frac}}\\!>\\!0.99$)", ha="center", va="top", fontsize=7.5, color="#78281f", bbox=dict(boxstyle="round,pad=0.28", fc="#fdf2e9", ec="#c0392b", alpha=0.92))
+    ax.text(0.0, 21.8, rf"Gapped $G_{{\pm 1/2}}$" + "\n& 2 Gauginos\n" + rf"($|\lambda|\!>\!{gap_lo:.2f}$," + "\n" + rf"$\chi_{{\mathrm{{frac}}}}\!>\!{chi_lo:.2f}$)", ha="center", va="top", fontsize=7.5, color="#78281f", bbox=dict(boxstyle="round,pad=0.28", fc="#fdf2e9", ec="#c0392b", alpha=0.92))
 
     # Real near-BPS n=+3/2 point
     m_real_p15 = d3["real_near_bps_p15_T1e3"]["abs_lam_over_T"]
@@ -228,10 +239,11 @@ def render_figure():
     div2 = np.array([abs(r["diverging_eigs"][2]) for r in c_rows4])
     div3 = np.array([abs(r["diverging_eigs"][3]) for r in c_rows4])
 
-    ax.loglog(Ts4, div0, "D-", color="#922b21", lw=1.7, ms=5.0, label=r"$|\chi_{\mathrm{CG},1}| \sim 0.354 / T_H$ ($\chi < 0$)")
-    ax.loglog(Ts4, div3, "^-", color="#1f618d", lw=1.5, ms=4.8, label=r"$\chi_{\mathrm{div},4} \sim 0.183 / T_H$")
-    ax.loglog(Ts4, div2, "v-", color="#2e86c1", lw=1.4, ms=4.6, label=r"$\chi_{\mathrm{div},3} \sim 0.137 / T_H$")
-    ax.loglog(Ts4, div1, "s-", color="#117a65", lw=1.4, ms=4.5, label=r"$\chi_{\mathrm{div},2} \sim 0.112 / T_H$")
+    t_div_lo = c_rows4[-1]["T_times_diverging_eigs"]
+    ax.loglog(Ts4, div0, "D-", color="#922b21", lw=1.7, ms=5.0, label=rf"$|\chi_{{\mathrm{{CG}},1}}| \sim {abs(t_div_lo[0]):.3f} / T_H$ ($\chi < 0$)")
+    ax.loglog(Ts4, div3, "^-", color="#1f618d", lw=1.5, ms=4.8, label=rf"$\chi_{{\mathrm{{div}},4}} \sim {abs(t_div_lo[3]):.3f} / T_H$")
+    ax.loglog(Ts4, div2, "v-", color="#2e86c1", lw=1.4, ms=4.6, label=rf"$\chi_{{\mathrm{{div}},3}} \sim {abs(t_div_lo[2]):.3f} / T_H$")
+    ax.loglog(Ts4, div1, "s-", color="#117a65", lw=1.4, ms=4.5, label=rf"$\chi_{{\mathrm{{div}},2}} \sim {abs(t_div_lo[1]):.3f} / T_H$")
     ax.loglog(Ts4, fin4, "o-", color="#d4ac0d", lw=2.3, ms=6.2, mec="#7d6608", mew=0.9, label=rf"Unique finite $U(1)_R$: $\chi_0 = +{fin4[-1]:.4f}$")
 
     # Reference 1/T_H guide line
