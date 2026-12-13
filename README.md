@@ -1,6 +1,9 @@
 # Paper VI: Full-Spacetime 2D $(r,\theta)$ One-Loop Quantum Gravity on 3-Charge Unequal-Spin 5D $\mathcal{N}=2$ $\mathrm{U}(1)^3$ STU Gauged Supergravity $\mathrm{AdS}_5$ Black Holes
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25143345.svg)](https://doi.org/10.5281/zenodo.25143345)
+
 **Author:** Edwin Rosero (Independent Researcher; computational architecture, symbolic/numerical implementation, and verification assisted by Google Gemini)  
+**Zenodo Archive (`v1.0.0`):** DOI [`10.5281/zenodo.25143345`](https://doi.org/10.5281/zenodo.25143345) (Concept DOI: [`10.5281/zenodo.25143344`](https://doi.org/10.5281/zenodo.25143344))  
 **Companion Papers:**
 - **Paper I (4D Vacuum Kerr & Kerr–$\mathrm{AdS}_4$):** Zenodo DOI `10.5281/zenodo.24717016`
 - **Paper II (4D Coupled KN–$\mathrm{AdS}_4$):** Zenodo DOI `10.5281/zenodo.24738198`

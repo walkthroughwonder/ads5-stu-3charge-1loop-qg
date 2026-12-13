@@ -6,9 +6,17 @@ authors:
   - family-names: Rosero
     given-names: Edwin
 repository-code: "https://github.com/walkthroughwonder/ads5-stu-3charge-1loop-qg"
+doi: "10.5281/zenodo.25143345"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25143345"
+    description: "Zenodo version DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25143344"
+    description: "Zenodo concept DOI (all versions)"
 license: MIT
 version: "1.0.0"
-date-released: "2026-12-11"
+date-released: "2026-12-13"
 keywords:
   - quantum gravity
   - AdS5 black holes
