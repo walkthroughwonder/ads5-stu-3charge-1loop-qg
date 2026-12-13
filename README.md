@@ -9,7 +9,7 @@
 - **Paper II (4D Coupled KN–$\mathrm{AdS}_4$):** Zenodo DOI `10.5281/zenodo.24738198`
 - **Paper III (4D Spin-3/2 Rarita–Schwinger Gravitino):** Zenodo DOI `10.5281/zenodo.24760109`
 - **Paper IV (5D 1/16-BPS CCLP & DeWitt $R_\xi$ Audit, v2.0):** Zenodo DOI `10.5281/zenodo.25087061`
-- **Paper V (4D Cross-Dimensional DeWitt $R_\xi$ Audit):** [kerr-ads4-dewitt-rxi-susy-audit](https://github.com/walkthroughwonder/kerr-ads4-dewitt-rxi-susy-audit)
+- **Paper V (4D Cross-Dimensional DeWitt $R_\xi$ Audit):** Zenodo DOI `10.5281/zenodo.25145410` ([GitHub](https://github.com/walkthroughwonder/kerr-ads4-dewitt-rxi-susy-audit))
 
 ---
 
